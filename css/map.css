@@ -9,16 +9,6 @@
 .leaflet-tile-pane { filter: grayscale(.7) brightness(1.05); }
 .leaflet-container a { color: var(--ink); }
 
-.leaflet-control-attribution {
-  font-size: 5pt;
-  background: rgba(255, 255, 255, .92) !important;
-  border: var(--line);
-  width: 15vw;
-  max-width: none;
-  box-sizing: border-box;
-  overflow-wrap: anywhere;
-  line-height: 1.3;
-}
 .leaflet-control-zoom {
   border: var(--line) !important;
   box-shadow: var(--hard);
@@ -88,7 +78,7 @@
   box-shadow: var(--hard);
   font-family: var(--ff-name);
   font-weight: 700;
-  font-size: 11px;
+  font-size: 0.639rem;
   letter-spacing: .06em;
   text-transform: uppercase;
   line-height: 1.25;
@@ -139,7 +129,7 @@
   box-shadow: var(--hard);
   font-family: var(--ff-name);
   font-weight: 700;
-  font-size: 15px;
+  font-size: 0.872rem;
   color: var(--ink);
   cursor: pointer;
 }
@@ -167,7 +157,7 @@
   text-overflow: ellipsis;
   font-family: var(--ff-name);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 0.756rem;
   letter-spacing: .04em;
   text-transform: uppercase;
   cursor: pointer;
@@ -199,7 +189,7 @@
 .hover-preview .hp-title {
   margin: 0 0 6px;
   font-family: var(--ff-name);
-  font-size: 14px;
+  font-size: 0.814rem;
   font-weight: 700;
   color: var(--ink);
   text-transform: uppercase;
@@ -213,13 +203,13 @@
   align-items: baseline;
   padding: 3px 0;
   border-top: 1px dashed var(--grey);
-  font-size: 13px;
+  font-size: 0.756rem;
 }
 .hover-preview .hp-row:first-child { border-top: 0; }
-.hover-preview .hp-time { font-family: var(--ff-name); font-weight: 700; font-size: 15px; }
+.hover-preview .hp-time { font-family: var(--ff-name); font-weight: 700; font-size: 0.872rem; }
 .hover-preview .hp-film { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hover-preview small { color: var(--grey); font-size: 12px; white-space: nowrap; }
-.hover-preview p { margin: 0; color: var(--grey); font-size: 13px; }
+.hover-preview small { color: var(--grey); font-size: 0.698rem; white-space: nowrap; }
+.hover-preview p { margin: 0; color: var(--grey); font-size: 0.756rem; }
 
 @media (max-width: 899px) {
   .leaflet-control-zoom { display: none; }

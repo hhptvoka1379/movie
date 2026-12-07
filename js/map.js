@@ -37,8 +37,6 @@ const MAX_PILLS = 8;
 const ARROWS = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
 const LANG_LABEL = { ita: 'ITA', vo: 'VO', vos: 'VOS', other: 'ALTRO' };
 const PALETTE = ['#F2C14E', '#8FB8A8', '#E38B6F', '#A9C6E8', '#D8B4D9', '#C9D8A0', '#F4A6A0', '#D9C8A3'];
-const OSM_NOTE = '© OpenStreetMap contributors';
-const TMDB_NOTE = 'Poster: This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.';
 
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -53,11 +51,26 @@ function hashStr(s) {
   return Math.abs(h);
 }
 function colorFor(id) { return PALETTE[hashStr(String(id)) % PALETTE.length]; }
+/* Pin/chip label: one distinctive word per cinema (Ariosto, Orfeo, CityLife…). */
+const SHORT_NAMES = [
+  [/^UCI Cinemas Bicocca/i, 'Bicocca'],
+  [/^UCI Cinemas Certosa/i, 'Certosa'],
+  [/^The Space Odeon/i, 'Odeon'],
+  [/^Auditorium Don Bosco/i, 'Don Bosco'],
+  [/^Notorious Cinemas Gloria/i, 'Gloria'],
+  [/^Cineteca Milano Arlecchino/i, 'Arlecchino'],
+  [/^Anteo Palazzo/i, 'Anteo'],
+  [/^Milano a Memoria/i, 'Memoria'],
+  [/^Il Cinemino/i, 'Cinemino'],
+  [/^Cinema (Beltrade|Godard)/i, null],
+];
 function shortName(n) {
-  return String(n)
-    .replace(/^UCI Cinemas /i, 'UCI ')
-    .replace(/\s*\(.*\)\s*$/, '')
-    .replace(/ Multisala$/i, '');
+  const s = String(n).replace(/\s*\(.*\)\s*$/, '').trim();
+  for (const [re, label] of SHORT_NAMES) {
+    const m = s.match(re);
+    if (m) return label || m[1];
+  }
+  return s.split(/\s+/)[0];
 }
 function intersects(a, b) {
   return a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
@@ -570,10 +583,6 @@ function createMap(adapter = {}) {
       markerZoomAnimation: motion
     });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-    // Leaflet stacks later bottom controls on top, so add attribution first to sit below the zoom.
-    const attrib = L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
-    attrib.addAttribution(OSM_NOTE);
-    attrib.addAttribution(TMDB_NOTE);
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
     cluster = L.markerClusterGroup({
       showCoverageOnHover: false,
