@@ -2,3 +2,7 @@
 node_modules/
 scrape/cache/
 .DS_Store
+
+# run artifacts (refresh.sh)
+data/*.tmp.json
+scrape/logs/prices-run.json
