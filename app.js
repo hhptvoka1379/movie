@@ -98,6 +98,9 @@
     var dates = buildDates(json.range, showings);
     var formats = uniq(showings.map(function (s) { return s.format; }).filter(Boolean)).sort();
     var rangeTo = (json.range && json.range.to) || (dates.length ? dates[dates.length - 1] : '');
+    var upd = document.getElementById('about-updated');
+    var gd = json.generated_at ? new Date(json.generated_at) : null;
+    if (upd && gd && !isNaN(gd)) upd.textContent = 'Dati aggiornati il ' + gd.toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     return {
       generated_at: json.generated_at || null,
       range: json.range || null,

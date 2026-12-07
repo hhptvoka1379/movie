@@ -14,7 +14,7 @@
 
 /* price shown small and grey wherever times are listed */
 .time small, .time-plain small, .hover-preview li small {
-  color: var(--grey); font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  color: var(--grey); font-size: 0.639rem; font-weight: 600; letter-spacing: .02em;
 }
 /* 44px hit targets for every showtime link/plain row and film title button */
 .ftitle {
@@ -55,7 +55,7 @@
 @media (min-width: 900px) {
   .dock-policy {
     display: block; flex: 1 0 100%; margin: 4px 0 0;
-    font-size: 12px; line-height: 1.35; color: var(--grey);
+    font-size: 0.698rem; line-height: 1.35; color: var(--grey);
   }
 }
 .dock-body {
@@ -87,7 +87,7 @@
     flex: 0 0 auto; width: 100%; scroll-snap-align: none;
     background: var(--sheet); overflow: visible;
   }
-  .dock-name { font-size: 22px; }
+  .dock-name { font-size: 1.279rem; }
 }
 
 /* ---------- list view: grouped by film ---------- */
@@ -113,7 +113,7 @@
 
 /* ---------- film dialog: day-by-cinema grid (6-15 Nov) ---------- */
 .dlg .fpg-summary {
-  margin: 0 0 10px; font-size: 12px; font-weight: 700;
+  margin: 0 0 10px; font-size: 0.698rem; font-weight: 700;
   letter-spacing: .06em; text-transform: uppercase; color: var(--grey);
 }
 .fpg-scroll {
@@ -123,7 +123,7 @@
 .fpg-scroll:focus-visible { outline-offset: -2px; }
 .fpg-table {
   border-collapse: separate; border-spacing: 8px; min-width: 100%;
-  font-size: 13px;
+  font-size: 0.756rem;
 }
 .fpg-table th, .fpg-table td {
   border: var(--line); background: var(--sheet); box-shadow: var(--hard);
@@ -138,14 +138,14 @@
   min-width: 96px; min-height: var(--tap); padding: 4px 6px; color: inherit;
   font-family: var(--ff-name);
 }
-.fpg-day .fpg-wd { font-size: 10px; letter-spacing: .1em; font-weight: 700; opacity: .85; }
-.fpg-day .fpg-dn { font-size: 18px; font-weight: 700; line-height: 1; }
+.fpg-day .fpg-wd { font-size: 0.581rem; letter-spacing: .1em; font-weight: 700; opacity: .85; }
+.fpg-day .fpg-dn { font-size: 1.046rem; font-weight: 700; line-height: 1; }
 .fpg-day:hover { text-decoration: underline; text-underline-offset: 3px; }
 .fpg-corner { min-width: 160px; }
 .fpg-table tbody th[scope="row"] { min-width: 160px; }
 .fpg-cin {
   display: block; text-align: left; font-family: var(--ff-name); font-weight: 700;
-  font-size: 13px; letter-spacing: .03em; text-transform: uppercase;
+  font-size: 0.756rem; letter-spacing: .03em; text-transform: uppercase;
   min-height: var(--tap); width: 100%; text-decoration: underline;
   text-decoration-thickness: 1px; text-underline-offset: 3px; padding: 4px 0;
 }
@@ -174,7 +174,7 @@
 .filters .frow-date { margin-top: 2px; }
 .filters .frow select, .filters .frow input {
   border-radius: 0; border: var(--line); background: var(--sheet);
-  min-height: var(--tap); font-size: 15px;
+  min-height: var(--tap); font-size: 0.872rem;
 }
 .filters .frow select:focus-visible, .filters .frow input:focus-visible {
   outline: 2px solid var(--ink); outline-offset: 2px;
@@ -202,3 +202,10 @@
 
 .empty-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .empty-days .btn-ghost { padding: 6px 10px; font-size: 0.756rem; }
+
+/* About dialog */
+.about-title { margin: 0; font-family: var(--ff-name); font-size: 1.279rem; text-transform: uppercase; letter-spacing: .03em; }
+.about-dialog h3 { margin: 18px 0 4px; font-family: var(--ff-name); font-size: 0.930rem; text-transform: uppercase; letter-spacing: .03em; }
+.about-dialog p { margin: 6px 0; font-size: 0.814rem; line-height: 1.45; }
+.about-updated { color: var(--grey); }
+.about-updated:empty { display: none; }

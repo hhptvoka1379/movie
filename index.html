@@ -99,6 +99,20 @@
   </main>
 
   <dialog class="film-dialog" id="film-dialog" aria-labelledby="film-dialog-title"></dialog>
+
+  <dialog class="film-dialog about-dialog" id="about-dialog" aria-labelledby="about-title">
+    <div class="dlg">
+      <div class="dlg-top">
+        <h2 id="about-title" class="about-title">Informazioni</h2>
+        <form method="dialog"><button type="submit" class="dlg-close">Chiudi</button></form>
+      </div>
+      <p>Orari letti ogni mattina dai siti ufficiali dei cinema e dalle loro biglietterie online. Controlla sempre sul sito del cinema prima di andare.</p>
+      <p id="about-updated" class="about-updated"></p>
+      <h3>Crediti</h3>
+      <p>Mappa: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+      <p>Locandine: This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">themoviedb.org</a></p>
+    </div>
+  </dialog>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
