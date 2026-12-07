@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Scrapes Milan cinema showtimes for FROM..TO, normalizes them and writes ../data/showtimes.json.
+// Scrapes Milan cinema showtimes for today..today+21 (Europe/Rome), normalizes them, merges them with the
+// previous ../data/showtimes.json (cinemas that fail keep their rows) and writes ../data/showtimes.tmp.json.
+// check.mjs validates the .tmp file and moves it into place.
 // Usage: cd scrape && node run.mjs      (rerunnable; exit code 1 if a cinema errored unexpectedly)
 //        node run.mjs --replay [logs]   (offline: rebuild from captured payloads, never writes)
 import fs from 'node:fs';
@@ -12,6 +14,9 @@ import { scrapeTickets18, tickets18ToShowings } from './adapters/tickets18.mjs';
 import { normalizeTitle, displayTitle, filmType, isNonFilm, MergeLog } from './lib/normalize.mjs';
 import { ensureGeocoded } from './lib/geocode.mjs';
 import { resolvePrice, ratesNote, cleanRates, coverageRow } from './lib/prices.mjs';
+import { scrapeWindow } from './lib/window.mjs';
+import { mergeShowtimes } from './lib/merge.mjs';
+import { applyPriceRules, validatePriceRules } from './lib/price-rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -19,16 +24,20 @@ const CINEMAS_FILE = path.join(HERE, 'cinemas.json');
 // Swarm mode (parallel agents, one cinema group each, never touching the real data file):
 //   SCRAPE_ONLY=id1,id2  run only these cinema ids
 //   SCRAPE_OUT=path      write the rows to this file; logs go next to it (<path>.merges.log, <path>.prices.json)
-//   SCRAPE_TO=YYYY-MM-DD last day to keep (default 2026-11-15)
+//   SCRAPE_FROM / SCRAPE_TO=YYYY-MM-DD  window (default today .. today+21, Europe/Rome; see lib/window.mjs)
+//   SCRAPE_PREV=path     previous data to merge with (default ../data/showtimes.json)
 const SWARM_OUT = process.env.SCRAPE_OUT ? path.resolve(process.env.SCRAPE_OUT) : null;
 const SCRAPE_ONLY = process.env.SCRAPE_ONLY ? new Set(process.env.SCRAPE_ONLY.split(',').map(s => s.trim()).filter(Boolean)) : null;
-const OUT_FILE = SWARM_OUT || path.join(ROOT, 'data', 'showtimes.json');
+const PREV_FILE = process.env.SCRAPE_PREV ? path.resolve(process.env.SCRAPE_PREV) : path.join(ROOT, 'data', 'showtimes.json');
+const OUT_FILE = SWARM_OUT || path.join(ROOT, 'data', 'showtimes.tmp.json');
 const MERGE_LOG = SWARM_OUT ? SWARM_OUT + '.merges.log' : path.join(HERE, 'logs', 'merges.log');
-const FROM = '2026-11-06';
-const TO = process.env.SCRAPE_TO || '2026-11-15';
+const { today: TODAY, from: FROM, to: TO } = scrapeWindow();
 const LANGS = new Set(['ita', 'vo', 'vos', 'other']);
 const BLOCK_RE = /\b(403|429)\b|captcha|cloudflare|access denied|forbidden|too many requests|bot detection|blocked/i;
-const PRICE_EVIDENCE = SWARM_OUT ? SWARM_OUT + '.prices.json' : path.join(HERE, 'logs', 'prices.json');
+// Run evidence; the curated logs/prices.json (used by apply-prices.mjs) is never overwritten.
+const PRICE_EVIDENCE = SWARM_OUT ? SWARM_OUT + '.prices.json' : path.join(HERE, 'logs', 'prices-run.json');
+// A resolved price outside this band is a parsing mistake (a pack, a card, a typo), not a ticket.
+const PRICE_MIN = 3, PRICE_MAX = 45;
 
 // --replay [dir]: rebuild a venue from a payload already captured in scrape/logs instead of
 // fetching it. Runs the whole normalization, price and coverage path offline on a machine that
@@ -218,6 +227,7 @@ if (REPLAY) console.log(`[replay] rebuilding from captured payloads in ${REPLAY_
 else if (!FORCE) await preflight();
 
 const cinemas = JSON.parse(fs.readFileSync(CINEMAS_FILE, 'utf8'));
+for (const c of cinemas) validatePriceRules(c.id, c.price_rules);
 // Geocode the whole file first: ensureGeocoded rewrites cinemas.json, so it must never see a subset.
 const unplaced = await ensureGeocoded(cinemas, CINEMAS_FILE);
 if (unplaced.length) console.warn(`[geocode] not placed inside Milan: ${unplaced.join(', ')}`);
@@ -225,7 +235,6 @@ if (SCRAPE_ONLY) {
   const known = new Set(cinemas.map(c => c.id));
   const unknown = [...SCRAPE_ONLY].filter(id => !known.has(id));
   if (unknown.length) { console.error(`SCRAPE_ONLY has unknown ids: ${unknown.join(', ')}`); process.exit(2); }
-  cinemas.splice(0, cinemas.length, ...cinemas.filter(c => SCRAPE_ONLY.has(c.id)));
 }
 
 const generic = await loadGeneric();
@@ -239,6 +248,7 @@ const summary = [];
 const priceCoverage = [];
 const evidence = {};
 const replaySkipped = [];
+const fetched = new Map(); // cinema id -> { fetch: 'ok' | 'failed' | 'blocked' | 'manual' | 'none' | 'skipped' }
 
 const browser = REPLAY ? null : await chromium.launch({ headless: true });
 try {
@@ -254,6 +264,16 @@ try {
     let bookingInfo = null; // { venue, perfTemplate, reason }
 
     console.log(`\n== ${c.id} (${s.adapter}) ==`);
+    // Cinemas not fetched on this run still go to the merge, which keeps their previous rows.
+    const skip = (c.manual || s.adapter === 'manual') ? 'manual' : (SCRAPE_ONLY && !SCRAPE_ONLY.has(c.id)) ? 'skipped' : null;
+    if (skip && !REPLAY) {
+      fetched.set(c.id, { fetch: skip });
+      cinemaOut.push({ id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, website: c.website || null,
+        booking_url: c.booking_url || null, source_used: skip === 'manual' ? 'manual' : null, published_until: null,
+        status: 'no_schedule', notes: c.notes || '' });
+      console.log(`  ${skip}: not fetched, previous rows kept`);
+      continue;
+    }
     if (REPLAY && s.adapter !== 'none') {
       const hasCapture = s.adapter === 'webtic' && fs.existsSync(path.join(REPLAY_DIR, `wt-${s.localId}.json`));
       if (!hasCapture) { replaySkipped.push(c.id); console.log(`  [replay] skipped: no captured payload for ${s.adapter}`); continue; }
@@ -326,10 +346,11 @@ try {
         time: x.time,
         language: LANGS.has(x.language) ? x.language : 'other',
         format: x.format || null,
-        price_eur: resolved ? resolved.eur : null,
+        price_eur: resolved && resolved.eur >= PRICE_MIN && resolved.eur <= PRICE_MAX ? resolved.eur : null,
         price_note: ratesNote(x.rates && x.rates.length ? x.rates : (priceInfo?.rates || [])) || null,
         booking_url: x.booking_url || c.booking_url || null,
       };
+      applyPriceRules(c.price_rules, row);
       const k = [row.film_id, row.cinema_id, row.date, row.time, row.language, row.format].join('|');
       if (seen.has(k)) continue;
       seen.add(k);
@@ -370,6 +391,7 @@ try {
       status,
       notes: [...new Set(notes.filter(Boolean))].join(' | '),
     });
+    fetched.set(c.id, { fetch: s.adapter === 'none' ? 'none' : sourceUsed && count ? 'ok' : status === 'blocked' ? 'blocked' : 'failed' });
     summary.push({ id: c.id, status, showings: count, published_until, unexpected, error: notes.find(n => n.startsWith('ERROR:')) || '' });
     console.log(`  -> ${status}, ${count} showings, published_until=${published_until}`);
   }
@@ -383,39 +405,35 @@ const filmOut = [...films].map(([id, f]) => {
   return { id, title, original_title: f.original_title, type: filmType([...f.raws], f.year), runtime_min: f.runtime_min };
 }).sort((a, b) => a.title.localeCompare(b.title, 'it'));
 
-// Refuse to overwrite good data with a run in which nothing could be fetched (no network,
-// total block). The pipeline fails loudly instead of wiping data/showtimes.json.
+// Refuse to publish a run in which nothing could be fetched (no network, total block). The merge would
+// carry every cinema's old rows, so the file would look fine while being entirely stale.
 const scraped = summary.filter(r => r.status !== 'no_schedule' || r.error);
-const hadData = fs.existsSync(OUT_FILE) && (JSON.parse(fs.readFileSync(OUT_FILE, 'utf8')).showings || []).length > 0;
 const allFailed = scraped.length > 0 && scraped.every(r => r.unexpected || r.status === 'blocked');
-const wouldWipe = hadData && showingRows.length === 0;
 
 // Only films that actually have showings in range.
 const usedFilmIds = new Set(showingRows.map(r => r.film_id));
 const filmsFinal = filmOut.filter(f => usedFilmIds.has(f.id));
-showingRows.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.cinema_id.localeCompare(b.cinema_id) || a.film_id.localeCompare(b.film_id));
 
-const out = {
-  generated_at: new Date().toISOString(),
-  range: { from: FROM, to: TO },
-  cinemas: cinemaOut,
-  films: filmsFinal,
-  showings: showingRows,
-};
+const prev = fs.existsSync(PREV_FILE) ? JSON.parse(fs.readFileSync(PREV_FILE, 'utf8')) : null;
+if (!prev) console.warn(`[merge] no previous data at ${PREV_FILE}; this run's rows only`);
+const { data: out, report: mergeReport } = mergeShowtimes(prev, { cinemas: cinemaOut, films: filmsFinal, showings: showingRows }, fetched, TODAY);
+
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 if (DRY_RUN) {
   console.log(`\n[dry-run] not writing ${OUT_FILE} or ${PRICE_EVIDENCE}`);
-} else if (allFailed || wouldWipe) {
-  console.error(`\n!!!!! REFUSING TO WRITE ${OUT_FILE}: ` +
-    (allFailed ? `every scraped cinema failed (${scraped.map(r => r.id).join(', ')})`
-               : `the run produced 0 showings but the current file has data`) +
-    `. Check network/blocking and re-run. !!!!!`);
+} else if (allFailed) {
+  console.error(`\n!!!!! REFUSING TO WRITE ${OUT_FILE}: every scraped cinema failed (${scraped.map(r => r.id).join(', ')}). ` +
+    `Check network/blocking and re-run. !!!!!`);
   process.exitCode = 2;
 } else {
   fs.writeFileSync(OUT_FILE, JSON.stringify(out, null, 2) + '\n');
   fs.writeFileSync(PRICE_EVIDENCE, JSON.stringify({
-    generated_at: out.generated_at, range: out.range, note: 'price/policy evidence captured by run.mjs; applied offline by apply-prices.mjs', cinemas: evidence,
+    generated_at: out.generated_at, range: { from: FROM, to: TO }, note: 'price/policy evidence captured by run.mjs (this run only)', cinemas: evidence,
   }, null, 2) + '\n');
+}
+console.log(`\nMERGE (today ${TODAY})`);
+for (const r of mergeReport) {
+  console.log([r.id.padEnd(26), r.fetch.padEnd(8), `fresh ${r.fresh}`.padStart(10), `carried ${r.carried}`.padStart(12), r.stale_since ? `stale since ${r.stale_since}` : ''].join(' '));
 }
 const merges = DRY_RUN ? mergeLog.merges().length : mergeLog.write(MERGE_LOG);
 
@@ -435,7 +453,7 @@ for (const r of priceCoverage) {
 if (REPLAY) console.log(`[replay] rebuilt ${priceCoverage.length} cinema(s); skipped ${replaySkipped.length}: ${replaySkipped.join(', ') || '-'}`);
 const priced = showingRows.filter(r => r.price_eur != null).length;
 console.log(`${bar}\ntotal price coverage: ${priced}/${showingRows.length} showings (${showingRows.length ? Math.round(priced / showingRows.length * 100) : 0}%)`);
-console.log(`${bar}\nfilms ${filmsFinal.length}, showings ${showingRows.length}, film merges logged ${merges} (${MERGE_LOG})`);
+console.log(`${bar}\nthis run: films ${filmsFinal.length}, showings ${showingRows.length}; after merge: films ${out.films.length}, showings ${out.showings.length}; film merges logged ${merges} (${MERGE_LOG})`);
 if (DRY_RUN) console.log(`[dry-run] ${OUT_FILE} left untouched`);
 else console.log(`wrote ${OUT_FILE}`);
 

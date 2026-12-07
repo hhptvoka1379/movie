@@ -92,6 +92,74 @@
     "notes": "Online sale: yes (per-showing booking links). Reserve without paying: not stated. Group policy: not stated. movieplayer lists 'Ariosto' and 'Ariosto Anteo spazioCinema' separately; merged."
   },
   {
+    "id": "anteo-palazzo",
+    "name": "Anteo Palazzo del Cinema",
+    "address": "Piazza XXV Aprile 8, Milano",
+    "lat": 45.4800568,
+    "lng": 9.1877898,
+    "website": "https://www.spaziocinema.info/milano",
+    "booking_url": "https://www.spaziocinema.info/milano",
+    "source": {
+      "adapter": "anteo",
+      "cinemaParam": "Anteo palazzo del cinema",
+      "tariffUrls": [
+        "https://www.spaziocinema.info/cinema/tariffe/milano/anteo-palazzo-del-cinema"
+      ]
+    },
+    "price_rules": {
+      "note": "Intero da tariffe Anteo Palazzo (matinée prima delle 14:00, pomeridiano fino alle 17:45, serale dopo); 3D, eventi speciali e anteprime del mercoledì possono costare di più (anteprime mer: intero €9,50)",
+      "rules": [
+        {
+          "days": [
+            0,
+            6
+          ],
+          "to": "13:59",
+          "eur": 6.5
+        },
+        {
+          "to": "13:59",
+          "eur": 5.5
+        },
+        {
+          "days": [
+            6
+          ],
+          "from": "14:00",
+          "to": "15:29",
+          "eur": 8
+        },
+        {
+          "days": [
+            6,
+            0
+          ],
+          "from": "14:00",
+          "to": "17:45",
+          "eur": 9.5
+        },
+        {
+          "from": "14:00",
+          "to": "17:45",
+          "eur": 6.5
+        },
+        {
+          "days": [
+            3
+          ],
+          "from": "17:46",
+          "eur": 8
+        },
+        {
+          "from": "17:46",
+          "eur": 9.5
+        }
+      ]
+    },
+    "merged_from": [],
+    "notes": "Programme from the venue's own calendar endpoint (spaziocinema.info/cinema/@@get-calendario)."
+  },
+  {
     "id": "gloria",
     "name": "Notorious Cinemas Gloria (Gloria Multisala)",
     "address": "Corso Vercelli 18, Milano",
@@ -128,7 +196,15 @@
       ]
     },
     "merged_from": [],
-    "notes": "Online sale: yes (WebTic). Reserve without paying: tickets can be reserved online, at the cinema or via app (cinenauta.it); payment terms not stated. Group policy: not stated."
+    "notes": "Online sale: yes (WebTic). Reserve without paying: tickets can be reserved online, at the cinema or via app (cinenauta.it); payment terms not stated. Group policy: not stated.",
+    "price_rules": {
+      "note": "Prezzo fisso €10,50 indicato dal proprietario del sito (non letto dal sito del cinema).",
+      "rules": [
+        {
+          "eur": 10.5
+        }
+      ]
+    }
   },
   {
     "id": "ducale",
@@ -349,10 +425,40 @@
     "website": "https://bandhi.it/bah/beltrade/",
     "booking_url": "https://bandhi.it/bah/beltrade/",
     "source": {
-      "adapter": "snapshot",
-      "file": "logs/beltrade-snapshot.json"
+      "adapter": "manual"
     },
     "merged_from": [],
-    "notes": "Programme read from a saved copy of the site (node beltrade-archive.mjs <saved page>); the live site blocks automated access."
+    "notes": "The live site blocks automated access, so the programme is not refreshed automatically: see bandhi.it/bah/beltrade for current showtimes.",
+    "manual": true
+  },
+  {
+    "id": "cinemino",
+    "name": "Il Cinemino",
+    "address": "Via Seneca 6, Milano",
+    "lat": 45.4541227,
+    "lng": 9.2083301,
+    "website": "https://www.ilcinemino.it",
+    "booking_url": "https://www.ilcinemino.it/ingressi/",
+    "source": {
+      "adapter": "manual"
+    },
+    "manual": true,
+    "merged_from": [],
+    "notes": "Programme is not refreshed automatically: see ilcinemino.it/programmazione. Membership card (tessera Seiseneca) always required; biglietto unico €9,00."
+  },
+  {
+    "id": "cinema-godard",
+    "name": "Cinema Godard (Fondazione Prada)",
+    "address": "Largo Isarco 2, Milano",
+    "lat": 45.4443737,
+    "lng": 9.2053306,
+    "website": "https://www.fondazioneprada.org/cinema/",
+    "booking_url": "https://www.fondazioneprada.org/cinema/",
+    "source": {
+      "adapter": "manual"
+    },
+    "manual": true,
+    "merged_from": [],
+    "notes": "Programme is published as a monthly PDF and is not refreshed automatically: see fondazioneprada.org/cinema. Intero €6 / ridotto €4 base; €8,50 / €7 for selected films."
   }
 ]

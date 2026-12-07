@@ -171,14 +171,16 @@ step('apply-prices.mjs is idempotent', () => {
 step('run.mjs refuses to overwrite data when nothing could be fetched', () => {
   const src = fs.readFileSync(path.join(HERE, 'run.mjs'), 'utf8');
   truthy(/REFUSING TO WRITE/.test(src), 'write guard present');
-  truthy(/wouldWipe/.test(src), 'zero-showing guard present');
+  truthy(/mergeShowtimes\(/.test(src), 'zero-showing guard present (failed cinemas keep their rows via the merge)');
   truthy(/NO PRICE captured/.test(src), 'loud per-cinema price failure present');
   return 'guards present in run.mjs';
 });
 
 step('run.mjs --replay rebuilds a real venue offline and writes nothing', () => {
   const before = fs.readFileSync(path.join(ROOT, 'data', 'showtimes.json'), 'utf8');
-  const out = execFileSync(process.execPath, [path.join(HERE, 'run.mjs'), '--replay', path.join(HERE, 'logs')], { stdio: 'pipe' }).toString();
+  const out = execFileSync(process.execPath, [path.join(HERE, 'run.mjs'), '--replay', path.join(HERE, 'logs')],
+    // The captures are from Nov 2026; pin the window to them instead of today's.
+    { stdio: 'pipe', env: { ...process.env, SCRAPE_FROM: '2026-11-06', SCRAPE_TO: '2026-11-15' } }).toString();
   if (!/\[replay\] rebuilding from captured payloads/.test(out)) throw new Error('replay did not start');
   if (!/^orfeo\s+ok\s+72/m.test(out)) throw new Error('orfeo was not rebuilt from its capture');
   if (!/total price coverage: 0\/72/.test(out)) throw new Error('no price coverage reported');

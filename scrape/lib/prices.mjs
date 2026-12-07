@@ -176,14 +176,25 @@ export function isWeekend(date) {
 
 // ------------------------------------------------------------------- rate sets
 
+// Multi-entry packs ("6 ingressi a €39,00", "carnet 10 ingressi") are not a ticket price.
+const PACK = /\b(carnet|pacchett\w*|\d+\s*ingressi|ingressi\s*\d+)\b/i;
+
 export function cleanRates(rates) {
   const out = [];
+  // A site may list a pack's amount again as a bare "€39,00" line; drop those amounts too.
+  const packAmounts = new Set();
+  for (const r of rates || []) {
+    if (!r || !PACK.test(String(r.label || ''))) continue;
+    const eur = isFinite(r.eur) && r.eur != null ? round2(r.eur) : eurFromText(r.label);
+    if (eur != null) packAmounts.add(eur);
+  }
   for (const r of rates || []) {
     if (!r) continue;
     const eur = isFinite(r.eur) && r.eur != null ? round2(r.eur) : eurFromText(r.label);
     const label = String(r.label == null ? '' : r.label).replace(/\s+/g, ' ').trim();
     if (isBlank(label) && eur == null) continue;
-    if (NOT_TICKET.test(label)) continue;
+    if (NOT_TICKET.test(label) || PACK.test(label)) continue;
+    if (eur != null && packAmounts.has(eur)) continue;
     out.push({
       label: label || (eur != null ? formatEur(eur) : ''),
       eur,

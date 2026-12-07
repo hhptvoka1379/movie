@@ -6,6 +6,8 @@
 //   --in <path>  input file (default: data/showtimes.json)
 //   --force      re-download posters that already exist
 //   --dry        search and print decisions only; write nothing
+//   --out <path> where to write posters.json (default: data/posters.json); refresh.sh writes a .tmp file
+// Films that already have a poster entry and file are not searched again (use --force to redo them).
 //
 // API key: TMDB_API_KEY env var, else TMDB_API_KEY=... in <project>/.env.
 // Exit codes: 0 ok, 1 input/other error, 2 missing or rejected API key.
@@ -40,13 +42,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---------- arguments and key ----------
 
 export function parseArgs(argv) {
-  const opts = { in: DEFAULT_IN, force: false, dry: false, help: false };
+  const opts = { in: DEFAULT_IN, out: POSTERS_JSON, force: false, dry: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--force') opts.force = true;
     else if (a === '--dry') opts.dry = true;
     else if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--in') opts.in = path.resolve(process.cwd(), argv[++i] ?? '');
+    else if (a === '--out') opts.out = path.resolve(process.cwd(), argv[++i] ?? '');
     else if (a.startsWith('--in=')) opts.in = path.resolve(process.cwd(), a.slice(5));
     else throw new Error(`unknown argument: ${a}`);
   }
@@ -232,13 +235,30 @@ async function main() {
   const stamp = () => new Date().toISOString();
   const logLines = [`# run ${stamp()} in=${path.relative(ROOT, opts.in)} dry=${opts.dry} films=${films.length}`];
   const newEntries = {};
-  const counts = { matched: 0, noMatch: 0, error: 0, downloaded: 0, existing: 0, failedDownload: 0 };
+  const counts = { matched: 0, noMatch: 0, error: 0, downloaded: 0, existing: 0, failedDownload: 0, cached: 0 };
+  // Films whose lookup errored keep their previous entry (a TMDB hiccup must not drop a poster).
+  const errored = new Set();
+
+  let previous = {};
+  if (existsSync(POSTERS_JSON)) {
+    try {
+      previous = JSON.parse(await readFile(POSTERS_JSON, 'utf8'));
+    } catch {
+      console.error(`Warning: ${POSTERS_JSON} is not valid JSON; it will be overwritten.`);
+    }
+  }
 
   for (const film of films) {
     const id = String(film.id);
     const safeId = id.replace(/[^A-Za-z0-9._-]/g, '_');
     const relFile = `assets/posters/${safeId}.jpg`;
     const dest = path.join(ROOT, relFile);
+    const known = previous[id];
+    if (!opts.force && known && known.file && existsSync(path.join(ROOT, known.file))) {
+      newEntries[id] = known;
+      counts.cached++;
+      continue;
+    }
     let r;
     try {
       r = await matchFilm(key, film);
@@ -248,6 +268,7 @@ async function main() {
         return 2;
       }
       counts.error++;
+      errored.add(id);
       const line = `${stamp()} film_id=${id} ERROR ${e.message}`;
       logLines.push(line);
       console.log(line);
@@ -291,7 +312,8 @@ async function main() {
 
   console.log(
     `Done: ${films.length} films, ${counts.matched} matched, ${counts.noMatch} no match, ${counts.error} errors, ` +
-      `${counts.downloaded} posters downloaded, ${counts.existing} already present, ${counts.failedDownload} download failures.`,
+      `${counts.downloaded} posters downloaded, ${counts.existing} already present, ${counts.failedDownload} download failures, ` +
+      `${counts.cached} skipped (already matched).`,
   );
 
   if (opts.dry) {
@@ -302,22 +324,14 @@ async function main() {
   await mkdir(path.dirname(LOG_FILE), { recursive: true });
   await writeFile(LOG_FILE, logLines.join('\n') + '\n');
 
-  // Keep entries for films not in this input; replace entries for films in it.
-  const processed = new Set(films.map((f) => String(f.id)));
-  let previous = {};
-  if (existsSync(POSTERS_JSON)) {
-    try {
-      previous = JSON.parse(await readFile(POSTERS_JSON, 'utf8'));
-    } catch {
-      console.error(`Warning: ${POSTERS_JSON} is not valid JSON; it will be overwritten.`);
-    }
-  }
+  // Keep entries for films not in this input or whose lookup errored; replace entries for the rest.
+  const processed = new Set(films.map((f) => String(f.id)).filter((id) => !errored.has(id)));
   const merged = {};
   for (const [k, v] of Object.entries(previous)) if (!processed.has(k)) merged[k] = v;
   Object.assign(merged, newEntries);
   const sorted = Object.fromEntries(Object.keys(merged).sort().map((k) => [k, merged[k]]));
-  await writeFile(POSTERS_JSON, JSON.stringify(sorted, null, 2) + '\n');
-  console.log(`Wrote ${POSTERS_JSON} (${Object.keys(sorted).length} entries) and ${path.relative(ROOT, LOG_FILE)}.`);
+  await writeFile(opts.out, JSON.stringify(sorted, null, 2) + '\n');
+  console.log(`Wrote ${opts.out} (${Object.keys(sorted).length} entries) and ${path.relative(ROOT, LOG_FILE)}.`);
   return 0;
 }
 
