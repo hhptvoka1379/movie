@@ -91,7 +91,7 @@ function clusterRadius(zoom) {
   if (zoom <= 11) return 140;
   if (zoom === 12) return 110;
   if (zoom === 13) return 80;
-  if (zoom === 14) return 64;
+  if (zoom === 14) return 56; // < 63.8px, the Gloria–Ariosto gap at z14, so both stay visible
   return 48;
 }
 
