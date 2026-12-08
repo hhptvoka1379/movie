@@ -148,8 +148,10 @@ step('apply-prices.mjs writes stated prices into the copy', () => {
   const citylife = d.showings.filter(s => s.cinema_id === 'citylife-anteo');
   const bicocca = d.showings.filter(s => s.cinema_id === 'uci-bicocca');
   truthy(orfeo.length && orfeo.every(s => s.price_eur === 8.5), 'orfeo flat full price');
-  const weekday = citylife.filter(s => ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13'].includes(s.date));
-  const weekend = citylife.filter(s => ['2026-11-07', '2026-11-08'].includes(s.date));
+  // By day of week, not fixed dates: the data file rolls forward and old days drop out of it.
+  const dow = (date) => new Date(date + 'T12:00:00Z').getUTCDay();
+  const weekday = citylife.filter(s => dow(s.date) >= 1 && dow(s.date) <= 5);
+  const weekend = citylife.filter(s => dow(s.date) === 0 || dow(s.date) === 6);
   truthy(weekday.length && weekday.every(s => s.price_eur === 7.5), 'citylife weekday price 7,50');
   truthy(weekend.length && weekend.every(s => s.price_eur === 9), 'citylife weekend price 9,00');
   eq(bicocca.every(s => s.price_eur === null), true, 'no price invented for uci-bicocca');
