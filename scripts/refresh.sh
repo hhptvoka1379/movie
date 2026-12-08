@@ -61,7 +61,7 @@ main() {
     code_ref=origin/main
   fi
   live_sha="$(git rev-parse --verify --quiet origin/live || true)"
-  echo "code: $code_ref ($(git rev-parse --short "$code_ref")); live: ${live_sha:+${live_sha:0:7}}${live_sha:-none yet}"
+  echo "code: $code_ref ($(git rev-parse --short "$code_ref")); live: $( [ -n "$live_sha" ] && echo "${live_sha:0:7}" || echo "none yet" )"
 
   git checkout --quiet --force -B live "$code_ref"
   git clean -fdxq -- data assets/posters
