@@ -240,6 +240,7 @@
 }
 .about-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .about-osm {
+  display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap);
   font-size: 0.639rem; color: var(--ink); background: rgba(255, 255, 255, .9);
-  padding: 2px 4px; text-decoration: underline;
+  padding: 0 6px; text-decoration: underline;
 }

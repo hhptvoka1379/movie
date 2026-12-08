@@ -202,6 +202,11 @@ async function runAxe(page, scopeLabel) {
   return `${res.passes.length} rules passed, 0 violations`;
 }
 
+// Test days come from the data's own range (it rolls daily): D0 = first day, D2/D3 = two/three days later.
+const RANGE_FROM = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'showtimes.json'), 'utf8')).range.from;
+const dayPlus = (n) => { const d = new Date(RANGE_FROM + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const D0 = dayPlus(0), D2 = dayPlus(2), D3 = dayPlus(3);
+
 async function main() {
   console.log('=== Cinema Milano end-to-end smoke & accessibility suite ===\n');
 
@@ -257,8 +262,8 @@ async function main() {
       await installOfflineRoutes(context, baseOrigin, tracker);
 
       await step(`${vp.label}: initial map load, day strip, pins/clusters & zero errors`, async () => {
-        await page.goto(`${baseOrigin}/#d=2026-11-06`, { waitUntil: 'networkidle' });
-        await page.waitForSelector('#strip .day[data-day="2026-11-06"][aria-pressed="true"]');
+        await page.goto(`${baseOrigin}/#d=${D0}`, { waitUntil: 'networkidle' });
+        await page.waitForSelector(`#strip .day[data-day="${D0}"][aria-pressed="true"]`);
         const dayCount = await page.locator('#strip .day').count();
         assert.equal(dayCount, 10, 'expected 10 days in #strip');
         const markersCount = await page.locator('.pin, .cluster-bubble').count();
@@ -284,13 +289,13 @@ async function main() {
           return (d.byDate.get(st.d) || []).filter(window.CinemaApp.passes).length;
         });
         const baseCount = await countShows();
-        assert.ok(baseCount > 50, `expected > 50 ITA showings on 2026-11-06, got ${baseCount}`);
+        assert.ok(baseCount > 50, `expected > 50 ITA showings on ${D0}, got ${baseCount}`);
 
         // Day filter via strip
-        await page.click('#strip .day[data-day="2026-11-09"]');
+        await page.click(`#strip .day[data-day="${D3}"]`);
         const monCount = await countShows();
         assert.notEqual(monCount, baseCount, 'switching day should change showing count');
-        await page.click('#strip .day[data-day="2026-11-06"]');
+        await page.click(`#strip .day[data-day="${D0}"]`);
 
         // Open filters sheet & verify tap targets + axe
         await page.click('#filter-pill');
@@ -414,7 +419,7 @@ async function main() {
       });
 
       await step(`${vp.label}: keyboard-only flow (Tab to pin -> Enter -> Tab to showtime)`, async () => {
-        await page.goto(`${baseOrigin}/#d=2026-11-06&l=tutte`, { waitUntil: 'networkidle' });
+        await page.goto(`${baseOrigin}/#d=${D0}&l=tutte`, { waitUntil: 'networkidle' });
         await page.locator('#strip .day').last().focus();
         let reachedPin = false;
         for (let i = 0; i < 25; i++) {
@@ -446,15 +451,15 @@ async function main() {
       });
 
       await step(`${vp.label}: URL hash round-trip (open + collapsed dock=0)`, async () => {
-        await page.goto(`${baseOrigin}/#d=2026-11-08&l=vo&t=sera&c=citylife-anteo`, { waitUntil: 'networkidle' });
+        await page.goto(`${baseOrigin}/#d=${D2}&l=vo&t=sera&c=citylife-anteo`, { waitUntil: 'networkidle' });
         const st1 = await page.evaluate(() => ({ ...window.CinemaApp.getState() }));
-        assert.equal(st1.d, '2026-11-08');
+        assert.equal(st1.d, D2);
         assert.equal(st1.l, 'vo');
         assert.equal(st1.t, 'sera');
         assert.equal(st1.c, 'citylife-anteo');
         assert.equal(st1.dock, true);
 
-        await page.goto(`${baseOrigin}/#d=2026-11-08&l=ita&c=citylife-anteo&dock=0`, { waitUntil: 'networkidle' });
+        await page.goto(`${baseOrigin}/#d=${D2}&l=ita&c=citylife-anteo&dock=0`, { waitUntil: 'networkidle' });
         const st2 = await page.evaluate(() => ({ ...window.CinemaApp.getState(), collapsed: document.getElementById('dock').classList.contains('is-collapsed') }));
         assert.equal(st2.c, 'citylife-anteo');
         assert.equal(st2.dock, false);
