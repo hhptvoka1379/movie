@@ -1,4 +1,59 @@
 {
+  "4senses-avengers-doomsday-infinity-v": {
+    "file": "assets/posters/4senses-avengers-doomsday-infinity-v.jpg",
+    "tmdb_id": 1003596,
+    "matched_title": "Avengers: Doomsday"
+  },
+  "a-talent-for-murder-o-v-book-club": {
+    "file": "assets/posters/a-talent-for-murder-o-v-book-club.jpg",
+    "tmdb_id": 1084409,
+    "matched_title": "Un talento per il crimine"
+  },
+  "andrej-rublev": {
+    "file": "assets/posters/andrej-rublev.jpg",
+    "tmdb_id": 895,
+    "matched_title": "Andrej Rublëv"
+  },
+  "avengers-doomsday": {
+    "file": "assets/posters/avengers-doomsday.jpg",
+    "tmdb_id": 1003596,
+    "matched_title": "Avengers: Doomsday"
+  },
+  "avengers-doomsday-infinity": {
+    "file": "assets/posters/avengers-doomsday-infinity.jpg",
+    "tmdb_id": 1003596,
+    "matched_title": "Avengers: Doomsday"
+  },
+  "behemoth-una-vita-da-ricomporre": {
+    "file": "assets/posters/behemoth-una-vita-da-ricomporre.jpg",
+    "tmdb_id": 1452168,
+    "matched_title": "Behemoth! - Una vita. Da ricomporre."
+  },
+  "bentornati-al-sud": {
+    "file": "assets/posters/bentornati-al-sud.jpg",
+    "tmdb_id": 1493004,
+    "matched_title": "Bentornati al Sud"
+  },
+  "bleak-moments": {
+    "file": "assets/posters/bleak-moments.jpg",
+    "tmdb_id": 122271,
+    "matched_title": "Momenti tristi"
+  },
+  "buddy": {
+    "file": "assets/posters/buddy.jpg",
+    "tmdb_id": 1514026,
+    "matched_title": "Buddy"
+  },
+  "burning": {
+    "file": "assets/posters/burning.jpg",
+    "tmdb_id": 858058,
+    "matched_title": "Burning"
+  },
+  "butterfly-jam": {
+    "file": "assets/posters/butterfly-jam.jpg",
+    "tmdb_id": 920647,
+    "matched_title": "Butterfly Jam"
+  },
   "calle-malaga": {
     "file": "assets/posters/calle-malaga.jpg",
     "tmdb_id": 1399462,
@@ -14,10 +69,40 @@
     "tmdb_id": 1400940,
     "matched_title": "Clayface"
   },
+  "club-kid": {
+    "file": "assets/posters/club-kid.jpg",
+    "tmdb_id": 1585239,
+    "matched_title": "Club Kid"
+  },
+  "club-kid-v-m-14": {
+    "file": "assets/posters/club-kid-v-m-14.jpg",
+    "tmdb_id": 1585239,
+    "matched_title": "Club Kid"
+  },
   "come-rapinare-una-banca": {
     "file": "assets/posters/come-rapinare-una-banca.jpg",
     "tmdb_id": 1437511,
     "matched_title": "Come rapinare una banca"
+  },
+  "dau": {
+    "file": "assets/posters/dau.jpg",
+    "tmdb_id": 1734147,
+    "matched_title": "DAU"
+  },
+  "detective-conan-l-angelo-ribelle": {
+    "file": "assets/posters/detective-conan-l-angelo-ribelle.jpg",
+    "tmdb_id": 1545621,
+    "matched_title": "Detective Conan: L'angelo ribelle dell'autostrada"
+  },
+  "detective-conan-l-angelo-ribelle-dell-a": {
+    "file": "assets/posters/detective-conan-l-angelo-ribelle-dell-a.jpg",
+    "tmdb_id": 1545621,
+    "matched_title": "Detective Conan: L'angelo ribelle dell'autostrada"
+  },
+  "detective-conan-l-angelo-ribelle-dell-autostrada": {
+    "file": "assets/posters/detective-conan-l-angelo-ribelle-dell-autostrada.jpg",
+    "tmdb_id": 1545621,
+    "matched_title": "Detective Conan: L'angelo ribelle dell'autostrada"
   },
   "digger": {
     "file": "assets/posters/digger.jpg",
@@ -29,6 +114,41 @@
     "tmdb_id": 1506710,
     "matched_title": "Dio ride"
   },
+  "dune": {
+    "file": "assets/posters/dune.jpg",
+    "tmdb_id": 438631,
+    "matched_title": "Dune"
+  },
+  "dune-part-three": {
+    "file": "assets/posters/dune-part-three.jpg",
+    "tmdb_id": 1170608,
+    "matched_title": "Dune - Parte tre"
+  },
+  "dune-parte-due": {
+    "file": "assets/posters/dune-parte-due.jpg",
+    "tmdb_id": 693134,
+    "matched_title": "Dune - Parte due"
+  },
+  "dune-parte-tre": {
+    "file": "assets/posters/dune-parte-tre.jpg",
+    "tmdb_id": 1170608,
+    "matched_title": "Dune - Parte tre"
+  },
+  "e-andata-cosi": {
+    "file": "assets/posters/e-andata-cosi.jpg",
+    "tmdb_id": 1329664,
+    "matched_title": "È andata così"
+  },
+  "exit-8": {
+    "file": "assets/posters/exit-8.jpg",
+    "tmdb_id": 1408208,
+    "matched_title": "Exit 8"
+  },
+  "fammi-il-piacere": {
+    "file": "assets/posters/fammi-il-piacere.jpg",
+    "tmdb_id": 1516724,
+    "matched_title": "Fammi il piacere"
+  },
   "fatherland": {
     "file": "assets/posters/fatherland.jpg",
     "tmdb_id": 1437696,
@@ -38,6 +158,16 @@
     "file": "assets/posters/ferine.jpg",
     "tmdb_id": 1357952,
     "matched_title": "Ferine"
+  },
+  "fjord": {
+    "file": "assets/posters/fjord.jpg",
+    "tmdb_id": 1401459,
+    "matched_title": "Fjord"
+  },
+  "focker-in-law": {
+    "file": "assets/posters/focker-in-law.jpg",
+    "tmdb_id": 1400336,
+    "matched_title": "Ti presento i Fotter"
   },
   "george-michael-the-faith-tour": {
     "file": "assets/posters/george-michael-the-faith-tour.jpg",
@@ -59,10 +189,35 @@
     "tmdb_id": 1263337,
     "matched_title": "Heart of the Beast - Nel profondo selvaggio"
   },
+  "hexe-il-regno-delle-streghe": {
+    "file": "assets/posters/hexe-il-regno-delle-streghe.jpg",
+    "tmdb_id": 1538497,
+    "matched_title": "Hexe - Il regno delle streghe"
+  },
   "hope": {
     "file": "assets/posters/hope.jpg",
     "tmdb_id": 1058424,
     "matched_title": "Hope"
+  },
+  "hunger-games-l-alba-sulla-mieti": {
+    "file": "assets/posters/hunger-games-l-alba-sulla-mieti.jpg",
+    "tmdb_id": 1300968,
+    "matched_title": "Hunger Games - L'alba sulla mietitura"
+  },
+  "hunger-games-l-alba-sulla-mietitura": {
+    "file": "assets/posters/hunger-games-l-alba-sulla-mietitura.jpg",
+    "tmdb_id": 1300968,
+    "matched_title": "Hunger Games - L'alba sulla mietitura"
+  },
+  "hunger-games-sunrise-on-the-r": {
+    "file": "assets/posters/hunger-games-sunrise-on-the-r.jpg",
+    "tmdb_id": 1300968,
+    "matched_title": "Hunger Games - L'alba sulla mietitura"
+  },
+  "i-swear-e-piu-forte-di-me": {
+    "file": "assets/posters/i-swear-e-piu-forte-di-me.jpg",
+    "tmdb_id": 1317149,
+    "matched_title": "I Swear - È più forte di me"
   },
   "ice-cream-man": {
     "file": "assets/posters/ice-cream-man.jpg",
@@ -74,15 +229,85 @@
     "tmdb_id": 1596248,
     "matched_title": "If I Go Will They Miss Me"
   },
+  "il-caso-marie-claire": {
+    "file": "assets/posters/il-caso-marie-claire.jpg",
+    "tmdb_id": 1003494,
+    "matched_title": "Il caso Marie-Claire"
+  },
+  "il-corsetto": {
+    "file": "assets/posters/il-corsetto.jpg",
+    "tmdb_id": 947493,
+    "matched_title": "Il corsetto"
+  },
+  "il-destino-dell-ape": {
+    "file": "assets/posters/il-destino-dell-ape.jpg",
+    "tmdb_id": 1725336,
+    "matched_title": "Il destino dell'ape"
+  },
+  "il-fuoco-che-ti-porti-dentro": {
+    "file": "assets/posters/il-fuoco-che-ti-porti-dentro.jpg",
+    "tmdb_id": 1632188,
+    "matched_title": "Il fuoco che ti porti dentro"
+  },
   "il-gatto-col-cappello": {
     "file": "assets/posters/il-gatto-col-cappello.jpg",
     "tmdb_id": 1117898,
     "matched_title": "Il gatto col cappello"
   },
+  "il-grande-giaffa": {
+    "file": "assets/posters/il-grande-giaffa.jpg",
+    "tmdb_id": 1620872,
+    "matched_title": "Il grande Giaffa"
+  },
+  "il-grande-giaffa-regista-in-sala": {
+    "file": "assets/posters/il-grande-giaffa-regista-in-sala.jpg",
+    "tmdb_id": 1620872,
+    "matched_title": "Il grande Giaffa"
+  },
+  "il-grinch-book-club-kids": {
+    "file": "assets/posters/il-grinch-book-club-kids.jpg",
+    "tmdb_id": 360920,
+    "matched_title": "Il Grinch"
+  },
   "il-gruffalo-e-la-sua-picc-bastoncino": {
     "file": "assets/posters/il-gruffalo-e-la-sua-picc-bastoncino.jpg",
     "tmdb_id": 81684,
     "matched_title": "Il Gruffalò e la sua piccolina"
+  },
+  "il-gruffalo-la-strega-autism-friendly": {
+    "file": "assets/posters/il-gruffalo-la-strega-autism-friendly.jpg",
+    "tmdb_id": 28118,
+    "matched_title": "Il Gruffalò"
+  },
+  "il-gruffalo-la-strega-rossella": {
+    "file": "assets/posters/il-gruffalo-la-strega-rossella.jpg",
+    "tmdb_id": 28118,
+    "matched_title": "Il Gruffalò"
+  },
+  "il-mago-del-cremlino-le-origini-di-putin": {
+    "file": "assets/posters/il-mago-del-cremlino-le-origini-di-putin.jpg",
+    "tmdb_id": 1291659,
+    "matched_title": "Il mago del Cremlino - Le origini di Putin"
+  },
+  "il-mio-nemico-immaginario": {
+    "file": "assets/posters/il-mio-nemico-immaginario.jpg",
+    "tmdb_id": 1632190,
+    "matched_title": "Il mio nemico immaginario"
+  },
+  "il-re-dei-re-la-piu-grande-storia": {
+    "file": "assets/posters/il-re-dei-re-la-piu-grande-storia.jpg",
+    "tmdb_id": 1181107,
+    "matched_title": "Il re dei re - La più grande storia mai raccontata"
+  },
+  "il-re-dei-re-la-piu-grande-storia-mai": {
+    "file": "assets/posters/il-re-dei-re-la-piu-grande-storia-mai.jpg",
+    "tmdb_id": 1181107,
+    "matched_title": "Il re dei re - La più grande storia mai raccontata"
+  },
+  "il-re-dei-re-la-piu-grande-storia-mai-raccontata": {
+    "file": "assets/posters/il-re-dei-re-la-piu-grande-storia-mai-raccontata.jpg",
+    "tmdb_id": 1181107,
+    "matched_title": "Il re dei re - La più grande storia mai raccontata"
   },
   "il-rumore-delle-cose-nuove": {
     "file": "assets/posters/il-rumore-delle-cose-nuove.jpg",
@@ -99,30 +324,135 @@
     "tmdb_id": 1438966,
     "matched_title": "Je so’ pazzo"
   },
+  "jumanji-open-world": {
+    "file": "assets/posters/jumanji-open-world.jpg",
+    "tmdb_id": 1260649,
+    "matched_title": "Jumanji: Open World"
+  },
+  "kiki-consegne-a-domicilio-4k": {
+    "file": "assets/posters/kiki-consegne-a-domicilio-4k.jpg",
+    "tmdb_id": 16859,
+    "matched_title": "Kiki - Consegne a domicilio"
+  },
+  "kor-stray-kids-wt-run-it-live-view-run": {
+    "file": "assets/posters/kor-stray-kids-wt-run-it-live-view-run.jpg",
+    "tmdb_id": 1738187,
+    "matched_title": "Beyond Live - Stray Kids World Tour RUN IT SEOUL"
+  },
+  "kramer-contro-kramer": {
+    "file": "assets/posters/kramer-contro-kramer.jpg",
+    "tmdb_id": 12102,
+    "matched_title": "Kramer contro Kramer"
+  },
+  "l-albero-degli-zoccoli": {
+    "file": "assets/posters/l-albero-degli-zoccoli.jpg",
+    "tmdb_id": 31542,
+    "matched_title": "L'albero degli zoccoli"
+  },
+  "l-assurda-storia-della-gialappa-s-band": {
+    "file": "assets/posters/l-assurda-storia-della-gialappa-s-band.jpg",
+    "tmdb_id": 1713924,
+    "matched_title": "L'assurda storia della Gialappa's Band"
+  },
+  "l-essere-amato": {
+    "file": "assets/posters/l-essere-amato.jpg",
+    "tmdb_id": 1074074,
+    "matched_title": "L'essere amato"
+  },
   "l-estranea": {
     "file": "assets/posters/l-estranea.jpg",
     "tmdb_id": 1412795,
     "matched_title": "L'estranea"
+  },
+  "l-incontro": {
+    "file": "assets/posters/l-incontro.jpg",
+    "tmdb_id": 1788439,
+    "matched_title": "L’incontro"
   },
   "l-isola-dei-ricordi-2026": {
     "file": "assets/posters/l-isola-dei-ricordi-2026.jpg",
     "tmdb_id": 1465063,
     "matched_title": "L'isola dei ricordi"
   },
+  "l-ultimo-tiziano": {
+    "file": "assets/posters/l-ultimo-tiziano.jpg",
+    "tmdb_id": 1841602,
+    "matched_title": "L'Ultimo Tiziano"
+  },
+  "la-ballata-del-re-delle-api": {
+    "file": "assets/posters/la-ballata-del-re-delle-api.jpg",
+    "tmdb_id": 1124142,
+    "matched_title": "La ballata del re delle api"
+  },
+  "la-donna-del-tenente-francese": {
+    "file": "assets/posters/la-donna-del-tenente-francese.jpg",
+    "tmdb_id": 12537,
+    "matched_title": "La donna del tenente francese"
+  },
+  "la-felicita-porta-fortuna-happy-go-lucky": {
+    "file": "assets/posters/la-felicita-porta-fortuna-happy-go-lucky.jpg",
+    "tmdb_id": 10503,
+    "matched_title": "La felicità porta fortuna - Happy Go Lucky"
+  },
+  "la-gradiva": {
+    "file": "assets/posters/la-gradiva.jpg",
+    "tmdb_id": 1154730,
+    "matched_title": "La Gradiva"
+  },
   "la-guerra-dei-prezzi": {
     "file": "assets/posters/la-guerra-dei-prezzi.jpg",
     "tmdb_id": 1376412,
     "matched_title": "La guerra dei prezzi"
+  },
+  "la-notte-delle-fragole": {
+    "file": "assets/posters/la-notte-delle-fragole.jpg",
+    "tmdb_id": 1708090,
+    "matched_title": "La notte delle fragole"
+  },
+  "la-torta-del-presidente": {
+    "file": "assets/posters/la-torta-del-presidente.jpg",
+    "tmdb_id": 1464883,
+    "matched_title": "La torta del presidente"
+  },
+  "lei-che-brilla-nella-battaglia": {
+    "file": "assets/posters/lei-che-brilla-nella-battaglia.jpg",
+    "tmdb_id": 1308618,
+    "matched_title": "Lei che brilla nella battaglia"
+  },
+  "life-is-sweet": {
+    "file": "assets/posters/life-is-sweet.jpg",
+    "tmdb_id": 36843,
+    "matched_title": "Dolce è la vita"
+  },
+  "lo-specchio": {
+    "file": "assets/posters/lo-specchio.jpg",
+    "tmdb_id": 1396,
+    "matched_title": "Lo specchio"
   },
   "look-back": {
     "file": "assets/posters/look-back.jpg",
     "tmdb_id": 1244492,
     "matched_title": "Look Back"
   },
+  "love-pop": {
+    "file": "assets/posters/love-pop.jpg",
+    "tmdb_id": 70846,
+    "matched_title": "Love & Pop"
+  },
   "ludwig": {
     "file": "assets/posters/ludwig.jpg",
     "tmdb_id": 3478,
     "matched_title": "Ludwig"
+  },
+  "luxury-frames": {
+    "file": "assets/posters/luxury-frames.jpg",
+    "tmdb_id": 1756638,
+    "matched_title": "Luxury Frames"
+  },
+  "mamma-mia": {
+    "file": "assets/posters/mamma-mia.jpg",
+    "tmdb_id": 11631,
+    "matched_title": "Mamma Mia!"
   },
   "mammina": {
     "file": "assets/posters/mammina.jpg",
@@ -134,6 +464,16 @@
     "tmdb_id": 1276261,
     "matched_title": "Mani nude"
   },
+  "marketa-lazarova": {
+    "file": "assets/posters/marketa-lazarova.jpg",
+    "tmdb_id": 25904,
+    "matched_title": "Marketa Lazarová"
+  },
+  "messaggero-d-amore": {
+    "file": "assets/posters/messaggero-d-amore.jpg",
+    "tmdb_id": 36194,
+    "matched_title": "Messaggero d'amore"
+  },
   "minnie-e-moskowitz": {
     "file": "assets/posters/minnie-e-moskowitz.jpg",
     "tmdb_id": 24349,
@@ -143,6 +483,16 @@
     "file": "assets/posters/minotaur-nel-labirinto-del-potere.jpg",
     "tmdb_id": 848700,
     "matched_title": "Minotaur - Nel labirinto del potere"
+  },
+  "mustang": {
+    "file": "assets/posters/mustang.jpg",
+    "tmdb_id": 336804,
+    "matched_title": "Mustang"
+  },
+  "naked-nudo": {
+    "file": "assets/posters/naked-nudo.jpg",
+    "tmdb_id": 21450,
+    "matched_title": "Naked - Nudo"
   },
   "naza": {
     "file": "assets/posters/naza.jpg",
@@ -154,30 +504,110 @@
     "tmdb_id": 1119548,
     "matched_title": "Nel silenzio delle stanze"
   },
+  "nella-gioia-e-nel-dolore": {
+    "file": "assets/posters/nella-gioia-e-nel-dolore.jpg",
+    "tmdb_id": 1632174,
+    "matched_title": "Nella gioia e nel dolore"
+  },
   "nessun-dolore": {
     "file": "assets/posters/nessun-dolore.jpg",
     "tmdb_id": 1594043,
     "matched_title": "Nessun dolore"
+  },
+  "novembre-1963-l-assassinio-di-j-f": {
+    "file": "assets/posters/novembre-1963-l-assassinio-di-j-f.jpg",
+    "tmdb_id": 1287520,
+    "matched_title": "Novembre 1963 - L’assassinio di J.F. Kennedy"
+  },
+  "novembre-1963-l-assassinio-di-j-f-ken": {
+    "file": "assets/posters/novembre-1963-l-assassinio-di-j-f-ken.jpg",
+    "tmdb_id": 1287520,
+    "matched_title": "Novembre 1963 - L’assassinio di J.F. Kennedy"
+  },
+  "novembre-1963-l-assassinio-di-j-f-kennedy": {
+    "file": "assets/posters/novembre-1963-l-assassinio-di-j-f-kennedy.jpg",
+    "tmdb_id": 1287520,
+    "matched_title": "Novembre 1963 - L’assassinio di J.F. Kennedy"
+  },
+  "novembre-1963-lassassinio-di-j": {
+    "file": "assets/posters/novembre-1963-lassassinio-di-j.jpg",
+    "tmdb_id": 1287520,
+    "matched_title": "Novembre 1963 - L’assassinio di J.F. Kennedy"
+  },
+  "novembre-1963-lassassinio-di-j-f-kenn": {
+    "file": "assets/posters/novembre-1963-lassassinio-di-j-f-kenn.jpg",
+    "tmdb_id": 1287520,
+    "matched_title": "Novembre 1963 - L’assassinio di J.F. Kennedy"
   },
   "nysferatu-symphony-of-a-century": {
     "file": "assets/posters/nysferatu-symphony-of-a-century.jpg",
     "tmdb_id": 480493,
     "matched_title": "NYsferatu - Symphony of a Century"
   },
+  "o-v-xl-avengers-doomsday-infinity": {
+    "file": "assets/posters/o-v-xl-avengers-doomsday-infinity.jpg",
+    "tmdb_id": 1003596,
+    "matched_title": "Avengers: Doomsday"
+  },
   "odissea": {
     "file": "assets/posters/odissea.jpg",
     "tmdb_id": 1368337,
     "matched_title": "Odissea"
+  },
+  "per-sempre": {
+    "file": "assets/posters/per-sempre.jpg",
+    "tmdb_id": 322459,
+    "matched_title": "Per sempre"
+  },
+  "peterloo": {
+    "file": "assets/posters/peterloo.jpg",
+    "tmdb_id": 399440,
+    "matched_title": "Peterloo"
+  },
+  "piccolo-buddha": {
+    "file": "assets/posters/piccolo-buddha.jpg",
+    "tmdb_id": 1689,
+    "matched_title": "Piccolo Buddha"
+  },
+  "picnic": {
+    "file": "assets/posters/picnic.jpg",
+    "tmdb_id": 39940,
+    "matched_title": "Picnic"
+  },
+  "piercing": {
+    "file": "assets/posters/piercing.jpg",
+    "tmdb_id": 440444,
+    "matched_title": "Piercing"
+  },
+  "plan-9-from-outer-space": {
+    "file": "assets/posters/plan-9-from-outer-space.jpg",
+    "tmdb_id": 10513,
+    "matched_title": "Plan 9 from Outer Space"
   },
   "primetime": {
     "file": "assets/posters/primetime.jpg",
     "tmdb_id": 1375441,
     "matched_title": "Primetime"
   },
+  "puella-magi-madoka-magica-il-risv": {
+    "file": "assets/posters/puella-magi-madoka-magica-il-risv.jpg",
+    "tmdb_id": 822653,
+    "matched_title": "Puella Magi Madoka Magica the Movie - Il risveglio di Walpurgis"
+  },
+  "puella-magi-madoka-magica-il-risveglio": {
+    "file": "assets/posters/puella-magi-madoka-magica-il-risveglio.jpg",
+    "tmdb_id": 822653,
+    "matched_title": "Puella Magi Madoka Magica the Movie - Il risveglio di Walpurgis"
+  },
   "quello-che-resta-di-noi": {
     "file": "assets/posters/quello-che-resta-di-noi.jpg",
     "tmdb_id": 1704895,
     "matched_title": "Quello che resta di noi"
+  },
+  "radio-praga-le-onde-della-liberta": {
+    "file": "assets/posters/radio-praga-le-onde-della-liberta.jpg",
+    "tmdb_id": 1251621,
+    "matched_title": "Radio Praga - Le onde della libertà"
   },
   "ragione-e-sentimento-2026": {
     "file": "assets/posters/ragione-e-sentimento-2026.jpg",
@@ -199,6 +629,36 @@
     "tmdb_id": 1276418,
     "matched_title": "Rider"
   },
+  "ritorno-alla-vita": {
+    "file": "assets/posters/ritorno-alla-vita.jpg",
+    "tmdb_id": 246127,
+    "matched_title": "Ritorno alla vita"
+  },
+  "rocky": {
+    "file": "assets/posters/rocky.jpg",
+    "tmdb_id": 1366,
+    "matched_title": "Rocky"
+  },
+  "rocky-4k-50-anniversario": {
+    "file": "assets/posters/rocky-4k-50-anniversario.jpg",
+    "tmdb_id": 1366,
+    "matched_title": "Rocky"
+  },
+  "rocky-sono-io": {
+    "file": "assets/posters/rocky-sono-io.jpg",
+    "tmdb_id": 1286656,
+    "matched_title": "Rocky sono io"
+  },
+  "ryuichi-sakamoto-opus": {
+    "file": "assets/posters/ryuichi-sakamoto-opus.jpg",
+    "tmdb_id": 1156189,
+    "matched_title": "Ryuichi Sakamoto | Opus"
+  },
+  "salute": {
+    "file": "assets/posters/salute.jpg",
+    "tmdb_id": 1698043,
+    "matched_title": "Salute!"
+  },
   "scrooge-e-gli-spiriti-del-natale": {
     "file": "assets/posters/scrooge-e-gli-spiriti-del-natale.jpg",
     "tmdb_id": 1567605,
@@ -219,20 +679,55 @@
     "tmdb_id": 1477104,
     "matched_title": "Shaun, vita da pecora - Operazione Z.U.C.C.A."
   },
+  "shrek-25-anniversario": {
+    "file": "assets/posters/shrek-25-anniversario.jpg",
+    "tmdb_id": 808,
+    "matched_title": "Shrek"
+  },
   "social-landscapes": {
     "file": "assets/posters/social-landscapes.jpg",
     "tmdb_id": 1604443,
     "matched_title": "Social Landscapes"
+  },
+  "storie-parallele": {
+    "file": "assets/posters/storie-parallele.jpg",
+    "tmdb_id": 1157869,
+    "matched_title": "Storie parallele"
+  },
+  "succedera-questa-notte": {
+    "file": "assets/posters/succedera-questa-notte.jpg",
+    "tmdb_id": 1499546,
+    "matched_title": "Succederà questa notte"
+  },
+  "svitati": {
+    "file": "assets/posters/svitati.jpg",
+    "tmdb_id": 38512,
+    "matched_title": "Svitati"
   },
   "taddeo-l-esploratore-e-la-lampada-magica": {
     "file": "assets/posters/taddeo-l-esploratore-e-la-lampada-magica.jpg",
     "tmdb_id": 1187326,
     "matched_title": "Taddeo l’esploratore e la lampada magica"
   },
+  "the-accident": {
+    "file": "assets/posters/the-accident.jpg",
+    "tmdb_id": 476633,
+    "matched_title": "The Accident"
+  },
+  "the-dreamers-i-sognatori": {
+    "file": "assets/posters/the-dreamers-i-sognatori.jpg",
+    "tmdb_id": 1278,
+    "matched_title": "The Dreamers - I sognatori"
+  },
   "the-echo-chamber": {
     "file": "assets/posters/the-echo-chamber.jpg",
     "tmdb_id": 1576934,
     "matched_title": "The Echo Chamber"
+  },
+  "the-hunger-games-sunrise-on-the": {
+    "file": "assets/posters/the-hunger-games-sunrise-on-the.jpg",
+    "tmdb_id": 1300968,
+    "matched_title": "Hunger Games - L'alba sulla mietitura"
   },
   "the-invite-il-piacere-e-tutto-nostro": {
     "file": "assets/posters/the-invite-il-piacere-e-tutto-nostro.jpg",
@@ -244,15 +739,35 @@
     "tmdb_id": 1511829,
     "matched_title": "The Nameless Ballad"
   },
+  "ti-presento-i-fotter": {
+    "file": "assets/posters/ti-presento-i-fotter.jpg",
+    "tmdb_id": 1400336,
+    "matched_title": "Ti presento i Fotter"
+  },
   "tony-diario-di-un-giovane-cuoco": {
     "file": "assets/posters/tony-diario-di-un-giovane-cuoco.jpg",
     "tmdb_id": 1329016,
     "matched_title": "Tony - Diario di un giovane cuoco"
   },
+  "topsy-turvy-sotto-sopra": {
+    "file": "assets/posters/topsy-turvy-sotto-sopra.jpg",
+    "tmdb_id": 46435,
+    "matched_title": "Topsy Turvy - Sotto sopra"
+  },
   "trainspotting-30-anniversario-4k": {
     "file": "assets/posters/trainspotting-30-anniversario-4k.jpg",
     "tmdb_id": 627,
     "matched_title": "Trainspotting"
+  },
+  "ultimo-tango-a-parigi": {
+    "file": "assets/posters/ultimo-tango-a-parigi.jpg",
+    "tmdb_id": 1643,
+    "matched_title": "Ultimo tango a Parigi"
+  },
+  "un-altra-notte-violenta-e-silenziosa": {
+    "file": "assets/posters/un-altra-notte-violenta-e-silenziosa.jpg",
+    "tmdb_id": 1078446,
+    "matched_title": "Un'altra notte violenta e silenziosa"
   },
   "un-tranquillo-funerale-di-famiglia": {
     "file": "assets/posters/un-tranquillo-funerale-di-famiglia.jpg",
@@ -274,6 +789,16 @@
     "tmdb_id": 1283515,
     "matched_title": "Verity"
   },
+  "violent-night-2": {
+    "file": "assets/posters/violent-night-2.jpg",
+    "tmdb_id": 1078446,
+    "matched_title": "Un'altra notte violenta e silenziosa"
+  },
+  "werwulf": {
+    "file": "assets/posters/werwulf.jpg",
+    "tmdb_id": 1421903,
+    "matched_title": "Werwulf"
+  },
   "whalefall-nella-balena": {
     "file": "assets/posters/whalefall-nella-balena.jpg",
     "tmdb_id": 1255833,
@@ -289,124 +814,14 @@
     "tmdb_id": 791523,
     "matched_title": "Wildwood - I segreti del bosco proibito"
   },
+  "you-can-see-everything": {
+    "file": "assets/posters/you-can-see-everything.jpg",
+    "tmdb_id": 1765072,
+    "matched_title": "You Can See Everything"
+  },
   "zustissia": {
     "file": "assets/posters/zustissia.jpg",
     "tmdb_id": 1639616,
     "matched_title": "Zustìssia"
-  },
-  "kor-stray-kids-wt-run-it-live-view-run": {
-    "file": "assets/posters/kor-stray-kids-wt-run-it-live-view-run.jpg",
-    "tmdb_id": 1738187,
-    "matched_title": "Beyond Live - Stray Kids World Tour RUN IT SEOUL"
-  },
-  "angelo-il-principe-del-vintage": {
-    "file": "assets/posters/angelo-il-principe-del-vintage.jpg",
-    "tmdb_id": 1720248,
-    "matched_title": "Angelo - Il Principe del Vintage"
-  },
-  "caro-mondo-crudele": {
-    "file": "assets/posters/caro-mondo-crudele.jpg",
-    "tmdb_id": 1508704,
-    "matched_title": "Caro mondo crudele"
-  },
-  "cenere-e-diamanti": {
-    "file": "assets/posters/cenere-e-diamanti.jpg",
-    "tmdb_id": 5055,
-    "matched_title": "Cenere e diamanti"
-  },
-  "danton": {
-    "file": "assets/posters/danton.jpg",
-    "tmdb_id": 4202,
-    "matched_title": "Danton"
-  },
-  "dear-you": {
-    "file": "assets/posters/dear-you.jpg",
-    "tmdb_id": 1637323,
-    "matched_title": "Dear You"
-  },
-  "douglas-gordon-by-douglas-gordon": {
-    "file": "assets/posters/douglas-gordon-by-douglas-gordon.jpg",
-    "tmdb_id": 1616189,
-    "matched_title": "Douglas Gordon by Douglas Gordon"
-  },
-  "east-of-paradise": {
-    "file": "assets/posters/east-of-paradise.jpg",
-    "tmdb_id": 175678,
-    "matched_title": "East of Paradise"
-  },
-  "ecco-l-impero-dei-sensi": {
-    "file": "assets/posters/ecco-l-impero-dei-sensi.jpg",
-    "tmdb_id": 5879,
-    "matched_title": "Ecco l'impero dei sensi"
-  },
-  "elon-musk-uncovered-the-tesla-experiment": {
-    "file": "assets/posters/elon-musk-uncovered-the-tesla-experiment.jpg",
-    "tmdb_id": 1567688,
-    "matched_title": "Elon Musk Unveiled. The Tesla Experiment"
-  },
-  "fjord": {
-    "file": "assets/posters/fjord.jpg",
-    "tmdb_id": 1401459,
-    "matched_title": "Fjord"
-  },
-  "generazione": {
-    "file": "assets/posters/generazione.jpg",
-    "tmdb_id": 43322,
-    "matched_title": "Generazione"
-  },
-  "l-assurda-storia-della-gialappa-s-band": {
-    "file": "assets/posters/l-assurda-storia-della-gialappa-s-band.jpg",
-    "tmdb_id": 1713924,
-    "matched_title": "L'assurda storia della Gialappa's Band"
-  },
-  "l-essere-amato": {
-    "file": "assets/posters/l-essere-amato.jpg",
-    "tmdb_id": 1074074,
-    "matched_title": "L'essere amato"
-  },
-  "la-ballata-del-re-delle-api": {
-    "file": "assets/posters/la-ballata-del-re-delle-api.jpg",
-    "tmdb_id": 1124142,
-    "matched_title": "La ballata del re delle api"
-  },
-  "la-bambola": {
-    "file": "assets/posters/la-bambola.jpg",
-    "tmdb_id": 1309396,
-    "matched_title": "La bambola"
-  },
-  "la-grazia": {
-    "file": "assets/posters/la-grazia.jpg",
-    "tmdb_id": 1397364,
-    "matched_title": "La grazia"
-  },
-  "le-signorine-di-wilko": {
-    "file": "assets/posters/le-signorine-di-wilko.jpg",
-    "tmdb_id": 117483,
-    "matched_title": "Le signorine di Wilko"
-  },
-  "minnie-moskowitz": {
-    "file": "assets/posters/minnie-moskowitz.jpg",
-    "tmdb_id": 24349,
-    "matched_title": "Minnie e Moskowitz"
-  },
-  "mustang": {
-    "file": "assets/posters/mustang.jpg",
-    "tmdb_id": 336804,
-    "matched_title": "Mustang"
-  },
-  "trainspotting": {
-    "file": "assets/posters/trainspotting.jpg",
-    "tmdb_id": 627,
-    "matched_title": "Trainspotting"
-  },
-  "una-giornata-particolare": {
-    "file": "assets/posters/una-giornata-particolare.jpg",
-    "tmdb_id": 42229,
-    "matched_title": "Una giornata particolare"
-  },
-  "yellow-letters": {
-    "file": "assets/posters/yellow-letters.jpg",
-    "tmdb_id": 1315657,
-    "matched_title": "Yellow Letters"
   }
 }
