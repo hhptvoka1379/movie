@@ -6,10 +6,14 @@ TMDB posters, and the page is plain HTML served from the project root.
 
 ## Usage
 
-Scrape showtimes (writes `data/showtimes.json`):
+Scrape showtimes, fill in WebTic prices, then validate and publish the result to
+`data/showtimes.json`:
 
 ```sh
-cd scrape && node run.mjs
+cd scrape
+node run.mjs
+node fetch-prices-fast.mjs --data ../data/showtimes.tmp.json
+node check.mjs
 ```
 
 Fetch posters (needs a TMDB API key; writes `assets/posters/` and `data/posters.json`):
@@ -29,6 +33,16 @@ python3 -m http.server 8000
 ```
 
 then open http://localhost:8000.
+
+## Daily refresh
+
+`scripts/refresh.sh` runs those steps and force-pushes the result to the `live`
+branch, which GitHub Pages serves. It runs `main`'s code. Install it as a daily
+06:00 job on the publishing Mac with `scripts/install-launchagent.sh`; its log is
+`~/Library/Logs/cinema-refresh.log`.
+
+A failed run raises a macOS notification. If the published data is more than 36
+hours old, the page says so and the `Data freshness` GitHub Action fails.
 
 ## Testing
 
