@@ -99,20 +99,28 @@ export async function anteoTariffs(page, cinemaParam, extraUrls = []) {
   };
 }
 
+const MAX_FAILED_PAGES = 8;
+
 // Each calendar row already carries the projection URL the site shows; open it and keep the
 // price it states. Failures are warnings, never fatal: the tariff page is the main source.
 export async function anteoProjectionPrices(page, rows, { throttleMs = 350 } = {}) {
   const map = new Map();
   const warnings = [];
+  let failedInARow = 0;
   for (const { o } of rows) {
     const url = o.projection_url;
     if (!url || map.has(url)) continue;
+    if (failedInARow >= MAX_FAILED_PAGES) {
+      warnings.push(`stopped after ${MAX_FAILED_PAGES} failed pages in a row`);
+      break;
+    }
     try {
-      const res = await page.evaluate(async u => {
-        const r = await fetch(u, { headers: { Accept: 'text/html' } });
-        return { status: r.status, text: r.ok ? await r.text() : null };
-      }, url);
-      if (!res.text) { warnings.push(`${url}: HTTP ${res.status}`); continue; }
+      // Projection pages live on another origin (*.18tickets.it), where an in-page fetch() is refused.
+      // The context's own request client is not bound by CORS.
+      const r = await page.context().request.get(url, { headers: { Accept: 'text/html' }, timeout: 20000 });
+      const res = { status: r.status(), text: r.ok() ? await r.text() : null };
+      if (!res.text) { failedInARow++; warnings.push(`${url}: HTTP ${res.status}`); continue; }
+      failedInARow = 0;
       const text = await page.evaluate(t => {
         const d = document.implementation.createHTMLDocument('t');
         d.body.innerHTML = t;
@@ -121,6 +129,7 @@ export async function anteoProjectionPrices(page, rows, { throttleMs = 350 } = {
       const rates = ratesFromText(text, url);
       if (rates.length) map.set(url, rates);
     } catch (e) {
+      failedInARow++;
       warnings.push(`${url}: ${String(e.message || e).split('\n')[0]}`);
     }
     if (throttleMs) await page.waitForTimeout(throttleMs);
