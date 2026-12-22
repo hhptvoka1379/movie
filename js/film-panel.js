@@ -76,6 +76,7 @@
 
   // same filter rules as app.js (day itself is irrelevant: we show every day)
   function passes(s, film, cinema, st) {
+    if (window.CinemaApp && window.CinemaApp.isPast(s)) return false;
     var l = st.l || 'ita';
     if (l === 'ita' && s.language !== 'ita') return false;
     if (l === 'vo' && s.language !== 'vo' && s.language !== 'vos') return false;

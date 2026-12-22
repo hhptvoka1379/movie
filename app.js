@@ -48,8 +48,17 @@
   function colorFor(id) { return PALETTE[hashStr(String(id)) % PALETTE.length]; }
   function priceStr(p) { return isNum(p) ? '€' + p.toFixed(2).replace('.', ',') : ''; }
   function ddmm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
-  function todayISO() { var t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
-  function nowHHMM() { var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+  // Showtimes are Milan wall-clock times, so "today" and "now" are Milan's, wherever the visitor is.
+  var ROME = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  function romeNow() {
+    var p = {};
+    ROME.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return { date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute };
+  }
+  function todayISO() { return romeNow().date; }
+  function nowHHMM() { return romeNow().time; }
+  function isPast(s) { var n = romeNow(); return s.date === n.date && String(s.time).slice(0, 5) < n.time; }
+  var STALE_HOURS = 36; // the refresh runs daily; past this, one has been missed
   function timeHour(t) { return parseInt(String(t).slice(0, 2), 10); }
   function addDays(iso, n) {
     var p = iso.split('-').map(Number);
@@ -101,6 +110,12 @@
     var upd = document.getElementById('about-updated');
     var gd = json.generated_at ? new Date(json.generated_at) : null;
     if (upd && gd && !isNaN(gd)) upd.textContent = 'Dati aggiornati il ' + gd.toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    var stale = document.getElementById('stale-banner');
+    if (stale) {
+      var old = !SAMPLE && gd && !isNaN(gd) && Date.now() - gd.getTime() > STALE_HOURS * 36e5;
+      stale.hidden = !old;
+      stale.textContent = old ? 'Dati non aggiornati dal ' + gd.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }) + ': controlla gli orari sul sito del cinema.' : '';
+    }
     return {
       generated_at: json.generated_at || null,
       range: json.range || null,
@@ -118,6 +133,7 @@
   }
 
   function passes(s) {
+    if (isPast(s)) return false;
     if (S.l === 'ita' && s.language !== 'ita') return false;
     if (S.l === 'vo' && s.language !== 'vo' && s.language !== 'vos') return false;
     var h = timeHour(s.time);
@@ -224,7 +240,9 @@
   }
   function emptyInner(sub) {
     var on = filtersActive();
-    return '<p>' + (on ? 'Nessuna proiezione con questi filtri' : 'Nessuna proiezione in questo giorno') + '</p>' +
+    var over = DATA && S.d === todayISO() && (DATA.byDate.get(S.d) || []).some(isPast);
+    var none = over ? 'Per oggi non ci sono altre proiezioni' : 'Nessuna proiezione in questo giorno';
+    return '<p>' + (on ? 'Nessuna proiezione con questi filtri' : none) + '</p>' +
       (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') +
       (on ? '<button type="button" class="btn-solid" data-act="reset" data-key="act:reset">Azzera filtri</button>' : '');
   }
@@ -332,7 +350,7 @@
       // instead of leaving the panel looking empty.
       var days = [];
       DATA.showings.forEach(function (s) {
-        if (s.cinema_id === c.id && days.indexOf(s.date) < 0) days.push(s.date);
+        if (s.cinema_id === c.id && !isPast(s) && days.indexOf(s.date) < 0) days.push(s.date);
       });
       days.sort();
       var other = days.length
@@ -651,6 +669,8 @@
       render();
     });
     window.addEventListener('resize', function () { updateChromeVars(); if (mapCtrl) mapCtrl.refresh(); });
+    // A tab left open: drop what has started meanwhile when the visitor comes back to it.
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && DATA) render(); });
     if ('ResizeObserver' in window) {
       var ro = new ResizeObserver(function () { updateChromeVars(); if (mapCtrl) mapCtrl.refresh(); });
       ro.observe($('#topbar'));
@@ -696,6 +716,7 @@
     getState: function () { return S; },
     getPosters: function () { return POSTERS; },
     passes: passes,
+    isPast: isPast,
     commit: commit
   };
 

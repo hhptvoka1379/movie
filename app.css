@@ -101,6 +101,11 @@ a { color: var(--ink); }
 }
 .day .wd { font-size: 0.581rem; font-weight: 700; letter-spacing: .08em; padding-top: 4px; }
 .day .dn { font-family: var(--ff-name); font-size: 1.046rem; font-weight: 700; padding: 3px 0 4px; }
+.stale-banner {
+  order: 4; flex-basis: 100%; margin: 0; padding: 4px 6px;
+  border: var(--line); background: var(--sheet); color: var(--accent);
+  font-size: 0.756rem; font-weight: 700;
+}
 .day[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 1.5px 1.5px 0 var(--ink); }
 
 /* filter panel */
@@ -238,6 +243,8 @@ a { color: var(--ink); }
     transition: right .2s ease;
   }
   .has-panel .topbar { right: 396px; }
+  .topbar:has(.stale-banner:not([hidden])) { flex-wrap: wrap; }
+  .topbar:has(.stale-banner:not([hidden])) .strip { flex-basis: 0; }
   .seg button { padding: 0 16px; }
   .pill-btn { max-width: 190px; padding: 0 12px; }
   .strip { order: 2; flex: 1 1 auto; flex-basis: auto; min-width: 0; justify-content: flex-start; }
