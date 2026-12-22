@@ -39,9 +39,21 @@ main() {
     mkdir "$lock"
   fi
   echo $$ > "$lock/pid"
-  trap 'rc=$?; rm -rf "'"$lock"'"; echo "=== exit $rc ($(date +%H:%M:%S)) ==="' EXIT
+  # A failed run is otherwise silent: tell whoever is at the Mac.
+  trap 'rc=$?; rm -rf "'"$lock"'"; echo "=== exit $rc ($(date +%H:%M:%S)) ==="
+        if [ "$rc" != 0 ] && command -v osascript >/dev/null; then
+          osascript -e "display notification \"Exit $rc. See ~/Library/Logs/cinema-refresh.log\" with title \"Cinema refresh failed\"" || true
+        fi' EXIT
 
   cd "$repo"
+
+  # The checkout below is forced and rewrites data/ and assets/posters: never do that over someone's work.
+  local branch
+  branch="$(git rev-parse --abbrev-ref HEAD)"
+  if [ "$branch" != live ] && [ -n "$(git status --porcelain --untracked-files=no -- . ':!scrape/logs')" ]; then
+    echo "uncommitted changes on branch $branch: commit or stash them first"
+    exit 1
+  fi
 
   # Network may be slow right after the machine wakes or the router restarts.
   local attempt
@@ -80,6 +92,12 @@ main() {
   node run.mjs || rc=$?
   # 1 = some cinemas errored (they keep their previous rows); 2 = refused to write.
   if [ "$rc" -gt 1 ]; then echo "run.mjs failed (exit $rc)"; exit 1; fi
+
+  # run.mjs reads no per-showing price from WebTic; this fills them in. A failure only costs prices.
+  if [ "$rc" -le 1 ] && [ -f ../data/showtimes.tmp.json ]; then
+    node fetch-prices-fast.mjs --data ../data/showtimes.tmp.json --evidence "${TMPDIR:-/tmp}/cinema-prices-fast.json" \
+      || echo "fetch-prices-fast.mjs failed; publishing without the missing WebTic prices"
+  fi
 
   if [ -f ../.env ]; then
     node posters.mjs --in ../data/showtimes.tmp.json --out ../data/posters.tmp.json \
