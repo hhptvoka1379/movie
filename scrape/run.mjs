@@ -168,7 +168,9 @@ async function fetchShowings(browser, c, generic) {
     }
     case 'anteo': {
       if (REPLAY) return { noReplay: true };
-      const r = await scrapeAnteo(browser, { from: FROM, to: TO, cinemaParam: s.cinemaParam, tariffUrls: s.tariffUrls || [], perProjection: !NO_PRICES });
+      // The projection pages answer HTTP 429 and showed no price (checked 2026-12-22); prices come from the tariff tables
+      // in cinemas.json. To open them again: perProjection: !NO_PRICES.
+      const r = await scrapeAnteo(browser, { from: FROM, to: TO, cinemaParam: s.cinemaParam, tariffUrls: s.tariffUrls || [], perProjection: false });
       const showings = anteoToShowings(r, r.tariffs);
       return { showings, warnings: r.projectionPrices?.warnings || [], tariffs: r.tariffs, policy: r.tariffs?.policy || null };
     }
