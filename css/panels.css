@@ -138,7 +138,7 @@
   min-width: 96px; min-height: var(--tap); padding: 4px 6px; color: inherit;
   font-family: var(--ff-name);
 }
-.fpg-day .fpg-wd { font-size: 0.581rem; letter-spacing: .1em; font-weight: 700; opacity: .85; }
+.fpg-day .fpg-wd { font-size: 0.581rem; letter-spacing: .1em; font-weight: 700; }
 .fpg-day .fpg-dn { font-size: 1.046rem; font-weight: 700; line-height: 1; }
 .fpg-day:hover { text-decoration: underline; text-underline-offset: 3px; }
 .fpg-corner { min-width: 160px; }
