@@ -9,7 +9,8 @@ import { applyPriceRules, dayType, validatePriceRules } from '../lib/price-rules
 test('one film listed under several spellings gets one id', () => {
   const groups = [
     ['Avengers: Doomsday', '(O.V. - XL) Avengers:Doomsday Infinity', '4senses- Avengers: Doomsday Infinity V.', 'Avengers: Doomsday Inf. V.', 'Avengers: Doomsday Infinity'],
-    ['Dune - Parte Tre', 'Dune - Part Three'],
+    ['Dune - Parte Tre', 'Dune - Part Three', 'Dune - Parte III'],
+    ['Angry Birds 3 - Terremoto In Famiglia', 'Angry Birds 3 - Terremoto In', 'Angry bird 3: terremoto in famiglia'],
     ['Club Kid', 'club kid - V.M.14'],
     ["L'Essere Amato", "L'essere amato (el ser querido)"],
     ['IL SERVO', 'IL SERVO (THE SERVANT) (ED. REST.)'],
@@ -23,6 +24,12 @@ test('different films stay apart', () => {
   assert.notEqual(normalizeTitle('Avengers: Infinity War'), normalizeTitle('Avengers'));
   assert.notEqual(normalizeTitle('Kill Bill (Vol. 1)'), normalizeTitle('Kill Bill (Vol. 2)'));
   assert.notEqual(normalizeTitle('Dune (1984)'), normalizeTitle('Dune (2021)'));
+  const dune = ['Dune', 'Dune - Parte Due', 'Dune - Parte II', 'Dune - Parte Tre'].map(normalizeTitle);
+  assert.equal(new Set([dune[0], dune[1], dune[3]]).size, 3);
+  assert.notEqual(dune[2], dune[3]);
+  const birds = ['Angry Birds', 'Angry Birds 2', 'Angry Birds 3 - Terremoto In Famiglia'].map(normalizeTitle);
+  assert.equal(new Set(birds).size, 3);
+  assert.notEqual(normalizeTitle('Novecento - Atto I'), normalizeTitle('Novecento - Atto II'));
   assert.equal(normalizeTitle('(Untitled)'), 'untitled');
 });
 
