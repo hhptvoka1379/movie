@@ -205,7 +205,27 @@ async function runAxe(page, scopeLabel) {
 // Test days come from the data's own range (it rolls daily): D0 = first day, D2/D3 = two/three days later.
 const RANGE_FROM = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'showtimes.json'), 'utf8')).range.from;
 const dayPlus = (n) => { const d = new Date(RANGE_FROM + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const D0 = dayPlus(0), D2 = dayPlus(2), D3 = dayPlus(3);
+const D0 = dayPlus(0), D2 = dayPlus(2);
+
+// Expectations come from the data itself, which changes every day.
+const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'showtimes.json'), 'utf8'));
+const DAYS = Math.min(62, Math.round((new Date(DATA.range.to) - new Date(DATA.range.from)) / 864e5) + 1);
+const D0_SHOWS = DATA.showings.filter(s => s.date === D0);
+const itaCount = day => DATA.showings.filter(s => s.date === day && s.language === 'ita').length;
+// A day whose ITA count differs from D0's, so that switching to it must change the list.
+const OTHER_DAY = [...new Set(DATA.showings.map(s => s.date))].sort().find(d => d !== D0 && itaCount(d) !== itaCount(D0));
+// The cinema with the most priced showings on D0.
+const PRICED_CINEMA = Object.entries(D0_SHOWS.filter(s => s.price_eur != null)
+  .reduce((m, s) => (m[s.cinema_id] = (m[s.cinema_id] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1])[0]?.[0];
+const MIN_PRICED_SHARE = 0.5;
+
+// The app hides showings already started, so the browser clock is pinned to early on D0.
+const NOW = new Date(`${D0}T04:00:00Z`);
+async function newContext(browser, options, at = NOW) {
+  const context = await browser.newContext({ locale: 'it-IT', timezoneId: 'Europe/Rome', ...options });
+  await context.clock.setFixedTime(at);
+  return context;
+}
 
 async function main() {
   console.log('=== Cinema Milano end-to-end smoke & accessibility suite ===\n');
@@ -239,7 +259,8 @@ async function main() {
         priced++;
       }
     }
-    assert.ok(priced >= 600, `expected >= 600 priced showings, got ${priced}`);
+    const share = priced / data.showings.length;
+    assert.ok(share >= MIN_PRICED_SHARE, `expected >= ${MIN_PRICED_SHARE * 100}% of showings priced, got ${priced}/${data.showings.length}`);
     for (const [id, entry] of Object.entries(posters)) {
       const fp = /\//.test(entry.file) ? path.join(ROOT, entry.file) : path.join(ROOT, 'assets', 'posters', entry.file);
       assert.ok(fs.existsSync(fp), `missing poster file for ${id}: ${entry.file}`);
@@ -257,7 +278,7 @@ async function main() {
       { label: 'mobile-390x844', width: 390, height: 844, isMobile: true },
       { label: 'desktop-1280x800', width: 1280, height: 800, isMobile: false }
     ]) {
-      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: 'it-IT' });
+      const context = await newContext(browser, { viewport: { width: vp.width, height: vp.height } });
       const page = await context.newPage();
       const tracker = attachGuards(page, baseOrigin);
       await installOfflineRoutes(context, baseOrigin, tracker);
@@ -266,7 +287,7 @@ async function main() {
         await page.goto(`${baseOrigin}/#d=${D0}`, { waitUntil: 'networkidle' });
         await page.waitForSelector(`#strip .day[data-day="${D0}"][aria-pressed="true"]`);
         const dayCount = await page.locator('#strip .day').count();
-        assert.equal(dayCount, 10, 'expected 10 days in #strip');
+        assert.equal(dayCount, DAYS, `expected ${DAYS} days in #strip`);
         const markersCount = await page.locator('.pin, .cluster-bubble').count();
         assert.ok(markersCount >= 4, `expected >= 4 map pins/clusters, got ${markersCount}`);
         const horizOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -276,7 +297,7 @@ async function main() {
         assert.equal(tracker.pageErrors.length, 0, `pageErrors: ${tracker.pageErrors.join('; ')}`);
         assert.equal(tracker.consoleErrors.length, 0, `consoleErrors: ${tracker.consoleErrors.join('; ')}`);
         assert.equal(tracker.badResponses.length, 0, `badResponses: ${tracker.badResponses.join('; ')}`);
-        return `${markersCount} visible markers/clusters, 10 day buttons, 0 errors`;
+        return `${markersCount} visible markers/clusters, ${DAYS} day buttons, 0 errors`;
       });
 
       await step(`${vp.label}: axe-core accessibility on initial Map view`, async () => {
@@ -290,10 +311,10 @@ async function main() {
           return (d.byDate.get(st.d) || []).filter(window.CinemaApp.passes).length;
         });
         const baseCount = await countShows();
-        assert.ok(baseCount > 50, `expected > 50 ITA showings on ${D0}, got ${baseCount}`);
+        assert.ok(baseCount > 0, `expected ITA showings on ${D0}`);
 
         // Day filter via strip
-        await page.click(`#strip .day[data-day="${D3}"]`);
+        await page.click(`#strip .day[data-day="${OTHER_DAY}"]`);
         const monCount = await countShows();
         assert.notEqual(monCount, baseCount, 'switching day should change showing count');
         await page.click(`#strip .day[data-day="${D0}"]`);
@@ -323,21 +344,26 @@ async function main() {
         await page.locator('#opt-time input[value="tutti"]').locator('..').click();
 
         // Format filter
-        await page.selectOption('#fmt', 'DOLBY');
-        const dolbyCount = await countShows();
-        assert.ok(dolbyCount > 0 && dolbyCount < allLangCount, `DOLBY (${dolbyCount}) should narrow results`);
-        await page.selectOption('#fmt', 'tutti');
+        const format = D0_SHOWS.find(s => s.format)?.format;
+        let fmtCount = 0;
+        if (format) {
+          await page.selectOption('#fmt', format);
+          fmtCount = await countShows();
+          assert.ok(fmtCount > 0 && fmtCount < allLangCount, `${format} (${fmtCount}) should narrow results`);
+          await page.selectOption('#fmt', 'tutti');
+        }
 
         // Type filter
         await page.locator('#opt-tipo input[value="event"]').locator('..').click();
         const eventCount = await countShows();
-        assert.ok(eventCount > 0 && eventCount < allLangCount, `event (${eventCount}) should narrow results`);
+        assert.ok(eventCount < allLangCount, `event (${eventCount}) should narrow results`);
         await page.locator('#opt-tipo input[value="tutti"]').locator('..').click();
 
         // Search filter
-        await page.fill('#q', 'CityLife');
+        const cinemaName = DATA.cinemas.find(c => c.id === PRICED_CINEMA).name;
+        await page.fill('#q', cinemaName);
         const qCount = await countShows();
-        assert.ok(qCount > 0 && qCount < allLangCount, `search CityLife (${qCount}) should narrow results`);
+        assert.ok(qCount > 0 && qCount < allLangCount, `search ${cinemaName} (${qCount}) should narrow results`);
 
         // Reset restores baseline
         await page.click('#reset-filters');
@@ -345,7 +371,7 @@ async function main() {
         assert.equal(afterReset, baseCount, 'reset-filters must restore baseline count');
         await page.click('#close-filters');
         await page.waitForSelector('#filters[hidden]', { state: 'attached' });
-        return `ita=${baseCount}, tutte=${allLangCount}, vo=${voCount}, pom=${pomCount}, dolby=${dolbyCount}, event=${eventCount}, q=${qCount}`;
+        return `ita=${baseCount}, tutte=${allLangCount}, vo=${voCount}, pom=${pomCount}, fmt=${fmtCount}, event=${eventCount}, q=${qCount}`;
       });
 
       await step(`${vp.label}: cinema selection, dock/panel, prices, tap targets & axe`, async () => {
@@ -357,8 +383,9 @@ async function main() {
           assert.ok(hpBox && hpBox.x >= 0 && hpBox.y >= 0 && hpBox.x + hpBox.width <= vp.width, 'hover preview stays within viewport');
         }
 
-        // Select Colosseo via URL hash or visible pin to guarantee priced showtimes
-        await page.evaluate(() => window.CinemaApp.commit({ l: 'tutte', c: 'colosseo', dock: true }));
+        // Open the cinema with the most priced showtimes
+        assert.ok(PRICED_CINEMA, `no priced showing on ${D0}`);
+        await page.evaluate(([c, d]) => window.CinemaApp.commit({ d, l: 'tutte', t: 'tutti', fmt: 'tutti', tipo: 'tutti', q: '', c, dock: true }), [PRICED_CINEMA, D0]);
         await page.waitForSelector('#dock:not(.is-collapsed) .fcard');
         const priceBadges = await page.locator('#dock .time small').allTextContents();
         assert.ok(priceBadges.some(t => /€\d+,\d{2}/.test(t)), `expected formatted € price in dock, got ${JSON.stringify(priceBadges)}`);
@@ -386,14 +413,14 @@ async function main() {
           const dBox = await page.locator('#dock').boundingBox();
           assert.equal(Math.round(dBox.width), 380, 'desktop side panel should be 380px wide');
         }
-        return `${priceBadges.length} priced showtime badges in Colosseo dock`;
+        return `${priceBadges.length} priced showtime badges in ${PRICED_CINEMA} dock`;
       });
 
-      await step(`${vp.label}: 10-day film grid dialog, tap targets & axe`, async () => {
+      await step(`${vp.label}: film grid dialog, tap targets & axe`, async () => {
         await page.locator('#dock .ftitle').first().click();
         await page.waitForSelector('#film-dialog[open] .fpg-table');
         const colCount = await page.locator('#film-dialog .fpg-table thead th').count();
-        assert.equal(colCount, 11, '1 corner column + 10 day columns (6-15 Nov)');
+        assert.equal(colCount, DAYS + 1, `1 corner column + ${DAYS} day columns`);
         const timeLinks = await page.locator('#film-dialog .fpg-table .time').count();
         assert.ok(timeLinks >= 1, 'expected clickable showtime links in film grid');
         await checkTapTargets(page, `${vp.label} film dialog`);
@@ -408,8 +435,12 @@ async function main() {
         await page.click('#view-list');
         await page.waitForSelector('#list:not([hidden]) .lcard');
         const cards = await page.locator('#list .lcard').count();
+        const films = await page.evaluate(() => {
+          const d = window.CinemaApp.getData(), st = window.CinemaApp.getState();
+          return new Set((d.byDate.get(st.d) || []).filter(window.CinemaApp.passes).map(s => s.film_id)).size;
+        });
         const notes = await page.locator('#list .cnote').count();
-        assert.ok(cards >= 15, `expected >= 15 film cards in list view, got ${cards}`);
+        assert.ok(cards > 0 && cards === films, `expected ${films} film cards in list view, got ${cards}`);
         const expectedNotes = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'showtimes.json'), 'utf8')).cinemas.filter(c => c.status !== 'ok').length;
         assert.equal(notes, expectedNotes, `expected ${expectedNotes} non-ok cinema note cards, got ${notes}`);
         await checkTapTargets(page, `${vp.label} list view`);
@@ -489,8 +520,41 @@ async function main() {
       await context.close();
     }
 
+    await step('started showings are hidden and old data is flagged', async () => {
+      const open = async (at) => {
+        const context = await newContext(browser, { viewport: { width: 390, height: 844 } }, at);
+        const page = await context.newPage();
+        const tracker = attachGuards(page, baseOrigin);
+        await installOfflineRoutes(context, baseOrigin, tracker);
+        await page.goto(`${baseOrigin}/#l=tutte`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('#strip .day');
+        const seen = await page.evaluate(() => {
+          const d = window.CinemaApp.getData(), st = window.CinemaApp.getState();
+          return {
+            day: st.d,
+            times: (d.byDate.get(st.d) || []).filter(window.CinemaApp.passes).map(s => s.time),
+            banner: !document.getElementById('stale-banner').hidden,
+          };
+        });
+        await checkTapTargets(page, 'stale banner');
+        await runAxe(page, 'stale banner');
+        if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, `clock-${at.getTime()}.png`) });
+        await context.close();
+        return seen;
+      };
+      const morning = await open(NOW);
+      assert.equal(morning.banner, false, 'fresh data must not show the banner');
+      const evening = await open(new Date(`${D0}T18:00:00Z`));
+      assert.equal(evening.day, D0);
+      assert.ok(evening.times.length < morning.times.length, 'started showings should be hidden in the evening');
+      assert.ok(evening.times.every(t => t >= '19:00'), `started showing still listed: ${evening.times[0]}`);
+      const later = await open(new Date(Date.parse(DATA.generated_at) + 48 * 36e5));
+      assert.equal(later.banner, true, '48 h old data must show the banner');
+      return `${morning.times.length} showings in the morning, ${evening.times.length} in the evening, banner after 48 h`;
+    });
+
     await step('?sample=1 fixture & network-failure retry recovery', async () => {
-      const ctx1 = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
+      const ctx1 = await newContext(browser, { viewport: { width: 390, height: 844 } });
       const p1 = await ctx1.newPage();
       const tr1 = attachGuards(p1, baseOrigin);
       await installOfflineRoutes(ctx1, baseOrigin, tr1);
@@ -501,7 +565,7 @@ async function main() {
       await ctx1.close();
 
       let failNow = true;
-      const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
+      const ctx2 = await newContext(browser, { viewport: { width: 390, height: 844 } });
       const p2 = await ctx2.newPage();
       await ctx2.route('**/*', async route => {
         const url = route.request().url();
