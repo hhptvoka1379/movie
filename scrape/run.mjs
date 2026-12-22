@@ -254,7 +254,8 @@ const browser = REPLAY ? null : await chromium.launch({ headless: true });
 try {
   for (const c of cinemas) {
     const s = c.source;
-    const notes = [c.notes];
+    const notes = [c.notes]; // shown to visitors
+    const debug = [];        // for whoever maintains the scraper: written to the data, never rendered
     let status;
     let showings = [];
     let sourceUsed = null;
@@ -290,25 +291,25 @@ try {
         }
         if (r.noAdapter) {
           status = 'no_schedule';
-          notes.push('MyMovies adapter not available yet (adapters/generic.mjs missing scrapeMymovies).');
+          debug.push('MyMovies adapter not available yet (adapters/generic.mjs missing scrapeMymovies).');
         } else {
           showings = r.showings;
           sourceUsed = s.adapter;
           policy = r.policy || null;
           bookingInfo = r.booking || null;
           priceInfo = buildPriceInfo(r, s.adapter);
-          if (priceInfo.reason) notes.push(`Prices: ${priceInfo.reason}`);
-          if (priceInfo.source) notes.push(`Prices: stated by ${priceInfo.source} (${priceInfo.rates.length} rate(s) read).`);
+          if (priceInfo.reason) debug.push(`Prices: ${priceInfo.reason}`);
+          if (priceInfo.source) debug.push(`Prices: stated by ${priceInfo.source} (${priceInfo.rates.length} rate(s) read).`);
           if (policy && policy.reserve && policy.reserve !== 'not stated') notes.push(`Reserve without paying: ${policy.reserve}.`);
           if (policy && policy.group && policy.group !== 'not stated') notes.push(`Group policy: ${policy.group}.`);
-          if (bookingInfo && bookingInfo.reason) notes.push(`Booking link: ${bookingInfo.reason}.`);
-          if (r.warnings.length) notes.push(`Skipped ${r.warnings.length} page(s): ${r.warnings.slice(0, 4).join('; ')}`);
+          if (bookingInfo && bookingInfo.reason) debug.push(`Booking link: ${bookingInfo.reason}.`);
+          if (r.warnings.length) debug.push(`Skipped ${r.warnings.length} page(s): ${r.warnings.slice(0, 4).join('; ')}`);
         }
       } catch (e) {
         const msg = (e.message || String(e)).split('\n')[0];
         unexpected = true;
         status = BLOCK_RE.test(msg) ? 'blocked' : 'no_schedule';
-        notes.push(`ERROR: ${msg}`);
+        debug.push(`ERROR: ${msg}`);
         console.error(`  !! ${c.id}: ${msg}`);
       }
     }
@@ -317,7 +318,7 @@ try {
     const inRange = showings.filter(x => x.date && x.date >= FROM && x.date <= TO && x.time && x.title);
     if (status === undefined) {
       if (inRange.length) status = 'ok';
-      else { status = 'no_schedule'; notes.push(`No showings found for ${FROM} to ${TO}.`); }
+      else { status = 'no_schedule'; debug.push(`No showings found for ${FROM} to ${TO}.`); }
     }
 
     const seen = new Set();
@@ -390,9 +391,10 @@ try {
       published_until,
       status,
       notes: [...new Set(notes.filter(Boolean))].join(' | '),
+      debug: [...new Set(debug)].join(' | '),
     });
     fetched.set(c.id, { fetch: s.adapter === 'none' ? 'none' : sourceUsed && count ? 'ok' : status === 'blocked' ? 'blocked' : 'failed' });
-    summary.push({ id: c.id, status, showings: count, published_until, unexpected, error: notes.find(n => n.startsWith('ERROR:')) || '' });
+    summary.push({ id: c.id, status, showings: count, published_until, unexpected, error: debug.find(n => n.startsWith('ERROR:')) || '' });
     console.log(`  -> ${status}, ${count} showings, published_until=${published_until}`);
   }
 } finally {
