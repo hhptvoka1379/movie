@@ -2,10 +2,14 @@
 import fs from 'node:fs';
 
 // Leading version/hall/rating tags: "(O.V.) Title", "(Lingua Originale) Title", "(Sala XL) Title", "(JP) Title", "V.M. 18 - Title".
-const VO_PREFIX = /^\s*(?:\(\s*(?:o\.?\s?v\.?|v\.?\s?o\.?|lingua\s+or[a-z]*\.?|sala\s+xl|xl(?:-[a-z]+)?|jp|ch|kor)\s*\)|(?:o\.v\.|v\.o\.|v\.?\s*m\.?\s*\d+)|(?:ov|vo|atmos|sala\s+xl)(?=\s*[-–:]))\s*[-–:]?\s*/i;
+const VO_PREFIX = /^\s*(?:\(\s*(?:o\.?\s?v\.?|v\.?\s?o\.?|lingua\s+or[a-z]*\.?|sala\s+xl|xl(?:-[a-z]+)?|o\.?v\.?\s*-\s*xl|jp|ch|kor)\s*\)|(?:o\.v\.|v\.o\.|v\.?\s*m\.?\s*\d+|4\s?senses)|(?:ov|vo|atmos|sala\s+xl)(?=\s*[-–:]))\s*[-–:]?\s*/i;
 // Trailing version tags: "Title - V.O.", "Title (V.O.)", "Title (O.V.)", "Title - V.O. Sott. Ita"
 const VO_SUFFIX = /\s*[-–(]\s*(?:o\.?\s?v\.?|v\.?\s?o\.?)\s*(?:sott\.?\s*ita\.?)?\s*\)?\s*$/i;
-const RIED = /\(\s*ried\.?(?:\s*4k)?\s*\)|\s+-?\s*ried\.?\s*$/i;
+const RIED = /\(\s*(?:ried\.?(?:\s*4k)?|ed\.?\s*rest\.?(?:aurata)?)\s*\)|\s+-?\s*ried\.?\s*$/i;
+// Trailing hall and rating tags: "Title - V.M.14", "Title Inf. V." (Infinity Vision, cut short by the ticketing system).
+const TAG_SUFFIX = /(?:\s*[-–]\s*v\.?\s*m\.?\s*\d+|\s+inf(?:inity|\.)?\s+v\.)\s*$/i;
+// A trailing bracket is usually the original title: "L'essere amato (el ser querido)". Numbers and parts are not.
+const ORIGINAL_TITLE = /(?<=\S)\s*\((?![^()]*(?:\d|\b(?:part[ei]?|atto|vol|capitolo|episodio)\b))[^()]*\)\s*$/i;
 // Format / presentation noise that does not change the film identity (format is kept on the showing itself).
 const NOISE = /\b(infinity vision|imax|4dx|screenx|dolby cinema|dolby atmos|3d|2d|anteprima)\b/gi;
 // Titles that are event-like (concert, preview, series, talk...). Event-like titles are never dropped as non-films.
@@ -22,8 +26,9 @@ export function stripNoise(raw) {
     prev = s;
     s = s.replace(VO_PREFIX, '').replace(VO_SUFFIX, '');
   } while (s !== prev);
-  s = s.replace(/\(\s*ried\.?(?:\s*4k)?\s*\)/gi, '').replace(/\s+-?\s*ried\.?\s*$/i, '');
-  s = s.replace(NOISE, ' ').replace(/\s*[-–(]\s*(?:ospiti in sala|evento)\s*\)?\s*$/i, '');
+  s = s.replace(new RegExp(RIED, 'gi'), '');
+  s = s.replace(TAG_SUFFIX, '').replace(NOISE, ' ').replace(/\s*[-–(]\s*(?:ospit[ei] in sala|evento)\s*\)?\s*$/i, '');
+  s = s.trim().replace(ORIGINAL_TITLE, '');
   s = s.replace(/\s+/g, ' ').replace(/^[\s\-–:,]+/, '').replace(/[\s\-–:,]+$/, '').trim();
   return s;
 }
@@ -54,6 +59,11 @@ export const ID_ALIASES = {
   'stray-kids-wt-run-it-live-view-run': 'kor-stray-kids-wt-run-it-live-view-run',
   'godzilla-minus-zero': 'godzilla-minus-zero',
   'wild-horse-nine': 'wild-horse-nine',
+  'avengers-doomsday-infinity': 'avengers-doomsday',
+  'dune-part-three': 'dune-parte-tre',
+  'hunger-games-sunrise-on-the-r': 'hunger-games-l-alba-sulla-mietitura',
+  'bts-w-t-arirang-in-jakarta-live': 'bts-world-tour-arirang-in-jakarta-live',
+  'il-re-dei-re-la-piu-grande-storia': 'il-re-dei-re-la-piu-grande-storia-mai',
 };
 export function canonicalId(id) {
   let x = id, prev;
