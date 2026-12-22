@@ -1,0 +1,23 @@
+# Fails (and so emails the owner) when the published data stops being refreshed.
+name: Data freshness
+on:
+  schedule:
+    - cron: '37 18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: live
+      - name: Check the age of data/showtimes.json on live
+        run: |
+          node -e '
+            const at = JSON.parse(require("fs").readFileSync("data/showtimes.json", "utf8")).generated_at;
+            const hours = (Date.now() - Date.parse(at)) / 36e5;
+            console.log(`generated_at ${at}, ${hours.toFixed(1)} h ago`);
+            if (!(hours <= 36)) { console.error("::error::showtimes are stale: check the daily refresh on the Mac"); process.exit(1); }
+          '
